@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Digital Twin — Smart Building | NIT Calicut</title>
+  <meta name="description" content="DRL-based AC + Fan + Light Digital Twin, NIT Calicut, Kozhikode India"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo-dot"></div>
+    <span class="logo-text">SmartTwin<span class="logo-accent">NITC</span></span>
+    <span class="logo-sub">Kozhikode, India · DRL Control</span>
+  </div>
+  <div class="topbar-center">
+    <span id="hdr-date" class="hdr-date">—</span>
+    <span class="hdr-sep">|</span>
+    <span id="hdr-time" class="hdr-time mono">—</span>
+  </div>
+  <div class="topbar-right">
+    <div class="pill" id="conn-pill">
+      <span class="dot pulse" id="conn-dot"></span>
+      <span id="conn-lbl">Connecting…</span>
+    </div>
+    <div class="pill drl-pill" id="drl-pill">🧠 DRL</div>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<main class="layout">
+
+  <!-- LEFT -->
+  <aside class="panel">
+
+    <!-- Outdoor -->
+    <div class="card glass outdoor-card">
+      <div class="card-hdr"><span class="ci">🌍</span><span class="ct">Outdoor · Kozhikode</span></div>
+      <div class="outdoor-main">
+        <span id="out-icon" class="wx-icon">🌤️</span>
+        <span id="out-temp" class="outdoor-temp">—°C</span>
+      </div>
+      <div id="out-desc" class="outdoor-desc">—</div>
+      <div class="two-col">
+        <div class="mini-card"><span class="ml">Humidity</span><span id="out-hum" class="mv">—%</span></div>
+        <div class="mini-card"><span class="ml">Feels like</span><span id="out-feels" class="mv">—°C</span></div>
+      </div>
+    </div>
+
+    <!-- Indoor sensors -->
+    <div class="card glass">
+      <div class="card-hdr">
+        <span class="ci">🏠</span><span class="ct">Indoor Sensors</span>
+        <span class="badge" id="occ-badge">Unoccupied</span>
+      </div>
+      <div class="sensor-grid">
+        <div class="si" id="si-temp"><div class="si-icon">🌡️</div><div class="si-lbl">Temp</div><div class="si-val mono" id="in-temp">—</div><div class="si-unit">°C</div></div>
+        <div class="si" id="si-hum"> <div class="si-icon">💧</div><div class="si-lbl">Humidity</div><div class="si-val mono" id="in-hum">—</div><div class="si-unit">%</div></div>
+        <div class="si" id="si-lux"> <div class="si-icon">☀️</div><div class="si-lbl">Light</div><div class="si-val mono" id="in-lux">—</div><div class="si-unit">lux</div></div>
+        <div class="si" id="si-co2"> <div class="si-icon">🌿</div><div class="si-lbl">CO₂</div><div class="si-val mono" id="in-co2">—</div><div class="si-unit">ppm</div></div>
+      </div>
+    </div>
+
+    <!-- Comfort -->
+    <div class="card glass">
+      <div class="card-hdr"><span class="ci">😌</span><span class="ct">Comfort Status</span></div>
+      <div id="comfort-txt" class="comfort-txt">Initialising…</div>
+    </div>
+
+    <!-- DRL info -->
+    <div class="card glass drl-card">
+      <div class="card-hdr"><span class="ci">🧠</span><span class="ct">DRL Agent (Gupta 2021)</span></div>
+      <div class="drl-row"><span class="dl">Mode</span><span class="dv mono" id="drl-mode">—</span></div>
+      <div class="drl-row"><span class="dl">Q_ON</span><span class="dv mono q-on" id="q-on">—</span></div>
+      <div class="drl-row"><span class="dl">Q_OFF</span><span class="dv mono q-off" id="q-off">—</span></div>
+      <div class="drl-row"><span class="dl">T_diff</span><span class="dv mono" id="t-diff">—</span></div>
+    </div>
+
+  </aside>
+
+  <!-- 3D TWIN -->
+  <section class="viewport">
+    <canvas id="twin-canvas"></canvas>
+    <div class="hint">↕ scroll · drag to rotate · right-drag pan</div>
+  </section>
+
+  <!-- RIGHT -->
+  <aside class="panel">
+
+    <!-- AC -->
+    <div class="card glass dev-card" id="card-ac">
+      <div class="card-hdr">
+        <span class="ci">❄️</span><span class="ct">Air Conditioner</span>
+        <div class="toggle" id="ac-toggle"><div class="knob"></div></div>
+      </div>
+      <div class="dev-status" id="ac-status">OFF</div>
+      <div class="sp-row">
+        <span class="spl">Setpoint</span><span class="spv">24°C</span>
+        <span class="spl">Mode</span><span class="spv mono" id="ac-mode">—</span>
+      </div>
+      <div class="reason" id="ac-reason">—</div>
+    </div>
+
+    <!-- Fan -->
+    <div class="card glass dev-card" id="card-fan">
+      <div class="card-hdr"><span class="ci">🌀</span><span class="ct">Ceiling Fan</span></div>
+      <div class="dev-status" id="fan-status">OFF</div>
+      <div class="speed-bar">
+        <span class="sb-dot" id="sb0">●</span>
+        <span class="sb-dot" id="sb1">●</span>
+        <span class="sb-dot" id="sb2">●</span>
+        <span class="sb-dot" id="sb3">●</span>
+        <span class="sb-lbl mono" id="fan-lbl">OFF</span>
+      </div>
+      <div class="reason" id="fan-reason">—</div>
+    </div>
+
+    <!-- Light -->
+    <div class="card glass dev-card" id="card-light">
+      <div class="card-hdr">
+        <span class="ci">💡</span><span class="ct">Room Light</span>
+        <div class="toggle" id="light-toggle"><div class="knob"></div></div>
+      </div>
+      <div class="dev-status" id="light-status">OFF</div>
+      <div class="br-wrap">
+        <div class="br-track"><div class="br-fill" id="br-fill" style="width:0%"></div></div>
+        <span class="br-pct mono" id="br-pct">0%</span>
+      </div>
+      <div class="reason" id="light-reason">—</div>
+    </div>
+
+    <!-- Energy -->
+    <div class="card glass">
+      <div class="card-hdr"><span class="ci">⚡</span><span class="ct">Energy Insights</span></div>
+      <div class="two-col">
+        <div class="mini-card"><span class="mono eg-val" id="e-saved">0</span><span class="ml">kWh Saved</span></div>
+        <div class="mini-card"><span class="mono eg-val" id="e-cycles">0</span><span class="ml">AC Cycles</span></div>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+<script src="/static/js/twin.js"></script>
+<script src="/static/js/ui.js"></script>
+</body>
+</html>

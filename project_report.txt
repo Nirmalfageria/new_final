@@ -1,0 +1,781 @@
+A DIGITAL TWIN-BASED SMART BUILDING
+MANAGEMENT SYSTEM
+PROJECT REPORT
+Submitted in partial fulfillment of the requirements for the award of the degree
+of
+Bachelor of Technology
+in
+Electrical and Electronics Engineering
+by
+Nirmal Fageria
+Abhishek Bharti
+Chinmay Deshpande
+Kuldeep Singh Pal Rajput
+
+B221082EE
+B220103EE
+B220822EE
+B220974EE
+
+Under the Guidance of
+Dr. Sukriti Tiwari
+
+Department of Electrical Engineering
+NATIONAL INSTITUTE OF TECHNOLOGY CALICUT
+NIT Campus P.O., Calicut - 673601, India
+February 2026
+
+CERTIFICATE
+This is to certify that the Project: Part II entitled " A DIGITAL TWINBASED SMART BUILDING MANAGEMENT SYSTEM" is a bona
+fide record of the work done by Nirmal Fageria B221082EE, Kuldeep
+Singh Pal Rajput B220974EE, Abhishek Bharti B220103EE, Chinmay
+Deshpande B220822EE under my supervision and guidance, in partial
+fulfilment of the requirements for the award of Degree of Bachelor of
+Technology in Electrical and Electronics Engineering from National
+Institute of Technology Calicut for the year 2025-26.
+Dr. Sukriti Tiwari
+Project Guide
+(EE4091D-Project: Part II)
+Dept. of Electrical Engineering
+
+Dr. Jagadanand G
+Professor &
+Head
+Dept. of
+Electrical Engineering
+Place: NITC
+Date: 18.02.2026
+
+ACKNOWLEDGEMENT
+We sincerely thank the Department of Electrical Engineering, National Institute of
+Technology Calicut, for providing the essential resources and support that enabled the
+successful completion of this project on a Digital Twin-Based Smart Building
+Management System. Our heartfelt gratitude goes to our faculty guide for their
+invaluable guidance, constructive feedback, and encouragement throughout the
+project. We also appreciate the cooperation and helpful discussions from our peers.
+Special thanks to the institute’s library and laboratory facilities for offering critical
+resources. Finally, we acknowledge the National Institute of Technology Calicut for
+fostering an academic environment that promotes excellence, research, and
+innovation.
+
+ABSTRACT
+This project presents a Privacy-Preserving Safe Digital Twin-Based Smart
+Building Management System for HVAC and Lighting control. The system
+integrates low-resolution thermal sensors, CO₂ measurement, and
+temperature/humidity sensing with an edge computing module that infers realtime occupancy and indoor air quality without capturing identifiable imagery.
+These fused data streams feed into a digital twin platform simulating zone
+thermal and lighting dynamics, enabling a safe reinforcement learning
+controller to optimize HVAC setpoints and lighting levels while enforcing
+comfort, energy efficiency, and equipment constraints. The system proactively
+adjusts ventilation, heating/cooling, and lighting based on predicted occupancy
+and environmental conditions while preserving occupant privacy through local
+sensing and inference. This integrated platform advances sustainable, userfriendly smart buildings by combining privacy-first sensing, real-time digital
+twin simulation, and safe AI-driven control suitable for scalable deployment.
+
+CONTENTS
+Chapter
+No.
+1
+
+2
+
+Page
+Heading and Subheading
+
+No.
+
+Introduction
+
+1
+
+- 1.1 Motivation
+
+2
+
+- 1.2 Problem Statement and Objectives
+
+3
+
+State of The Art
+
+4
+
+- 2.1 Digital Twin-based Control Frameworks
+
+4
+
+- 2.2 Privacy-Preserving Occupancy and Air Quality
+
+4
+
+Sensing
+
+3
+
+4
+
+- 2.3 Synthesis - Research Gaps and Challenges
+
+5
+
+Work Done
+
+6
+
+- 3.1 Simulation and Hardware Circuit design
+
+6
+
+- 3.2 Software Technology Stack and Architecture
+
+7
+
+- 3.3 System Architecture Overview
+
+8
+
+- 3.4 Digital Twin Integration
+
+8
+
+- 3.5 Mathematical Implementation of sensors
+
+9
+
+Results
+
+12
+
+i
+
+Chapter
+No.
+
+5
+
+Page
+Heading and Subheading
+
+No.
+
+- 4.1 Results Achieved So Far
+
+12
+
+- 4.2 Expected Outcomes
+
+13
+
+- 4.3 Long-Term Practical Impact
+
+14
+
+Conclusion
+
+16
+
+ii
+
+CHAPTER 1
+Introduction
+Building energy consumption remains a critical concern worldwide, with
+heating, ventilation, air conditioning (HVAC), and lighting systems
+accounting for a significant portion of operational costs and environmental
+impact. Traditional building control systems often operate on preset schedules
+or manual overrides, resulting in energy wastage and suboptimal occupant
+comfort. With the increasing demand for energy efficiency and user-centric
+environmental control, real-time smart building management solutions have
+emerged as effective approaches.
+The proposed Digital Twin-Based Smart Building Management System aims
+to develop an intelligent platform capable of continuously monitoring realtime occupancy and indoor air quality (IAQ), leveraging privacy-preserving
+thermal sensors, CO₂ and environmental data, integrated within a digital twin
+framework. This platform employs safe algo to optimize HVAC and lighting
+setpoints dynamically while ensuring occupant comfort and equipment safety
+through formal constraints.
+System Architecture combines multimodal privacy-conscious sensing control
+algorithms, and digital twin simulation into a unified platform for holistic
+building management. By enabling adaptive, data-driven HVAC and lighting
+control, this project seeks to minimize energy consumption while improving
+occupant well-being and maintaining privacy, scalability, and costeffectiveness in modern smart buildings.
+
+1
+
+Fig 1. System Architecture
+
+1.1
+
+Motivation
+
+Buildings account for a substantial share of global energy consumption and
+carbon emissions, making energy efficiency in heating, ventilation, air
+conditioning (HVAC), and lighting systems a critical concern worldwide.
+Traditional building control methods often fail to respond dynamically to
+actual occupancy and environmental conditions, resulting in significant energy
+waste and inconsistent occupant comfort. Furthermore, inadequate indoor air
+quality (IAQ) management can adversely affect health and productivity.
+The rising complexity of building systems, coupled with advances in Internet
+of Things (IoT) sensing and digital twin simulation, presents new opportunities
+to optimize energy use while maintaining comfort and safety. However, realtime adaptive control is challenging due to concerns about privacy in
+occupancy detection, the need for safe, reliable control strategies, and the
+integration of heterogeneous data sources.
+2
+
+Our project proposes a novel smart building management system that fuses
+privacy-preserving multimodal occupancy and IAQ sensing with safe
+reinforcement learning embedded within a digital twin framework to optimize
+HVAC and lighting control. By analyzing low-resolution thermal data, CO₂
+levels, and environmental parameters, the system estimates occupancy and air
+quality without compromising privacy. Leveraging safe control, it dynamically
+adjusts ventilation, temperature, and lighting, reducing energy consumption
+while ensuring occupant comfort and equipment safety.
+The implementation of this system aims to address the energy inefficiencies
+and privacy issues of conventional building management systems, advancing
+sustainable and user-centric smart buildings for enhanced environmental
+performance and occupant well-being.
+
+1.2
+
+Problem Statement & Objectives
+
+Problem Statement
+Buildings consume large amounts of energy, mainly through HVAC and
+lighting systems, which often operate inefficiently under fixed schedules or
+manual control. Traditional occupancy sensing methods may invade privacy
+or lack accuracy, resulting in wasted energy and poor indoor comfort. There is
+a need for an intelligent, real-time smart building system that can accurately
+detect occupancy and air quality in a privacy-preserving way, then dynamically
+optimize HVAC and lighting for energy savings and occupant comfort.
+Objectives
+•
+
+Create a safe controller embedded in a digital twin to dynamically adjust
+HVAC and lighting while ensuring comfort and equipment safety.
+
+•
+
+Integrate sensor fusion, digital twin simulation, and control logic into a
+cohesive platform with standard BMS interfaces.
+
+•
+
+Evaluate the system for energy efficiency, comfort maintenance, and
+privacy compliance through simulation and real deployments.
+
+3
+
+CHAPTER 2
+State of The Art
+Smart Building Management Systems (SBMS) have gained significant
+attention recently due to their crucial role in optimizing energy consumption
+and enhancing occupant comfort. Modern research in this domain integrates
+Internet of Things (IoT) sensing, digital twin simulation to implement adaptive
+HVAC and lighting controls. This review highlights two key approaches:
+digital twin-based control frameworks and privacy-preserving occupancy and
+air quality sensing, discussing their contributions and challenges.
+
+2.1 Digital Twin-based Control Frameworks
+Proposed an advanced digital twin framework that tightly integrates real-time
+sensor data with physics-based thermal and air quality models to simulate
+building environment dynamics. Their system enables predictive control
+strategies by forecasting HVAC and lighting needs using these twins. The
+approach demonstrated improved energy efficiency but primarily focused on
+model predictive control (MPC), with limited use of reinforcement learning.
+Challenges include computational demands and adapting to real-time
+constraints.[1][2][3]
+Limitations:
+While digital twins improve system understanding and scenario planning,
+many implementations stop short of embedding learning-based control agents.
+Safe reinforcement learning within these twins is relatively new, with open
+challenges around scalability, model fidelity, and ensuring safe deployment in
+heterogeneous multi-zone buildings.
+
+2.2 Privacy-Preserving Occupancy and Air Quality Sensing
+In this project, occupancy and environmental conditions are monitored using
+PIR motion sensing together with temperature, humidity, and light sensors.
+The collected data is transmitted from Arduino to a Raspberry Pi, where it is
+processed locally and published through MQTT for visualization and
+4
+
+automation. Since the system relies on non-visual sensors, it preserves user
+privacy by avoiding the collection of identifiable image or video data. The
+integration of multiple environmental sensors enables real-time monitoring
+and supports rule-based control of devices such as fans and lighting. While the
+current implementation performs reliably in a controlled room environment,
+further testing in larger or multi-room building scenarios would be required to
+evaluate scalability and long-term performance.[4][5]
+Limitations:
+In the current implementation, the system relies on PIR motion sensing and
+environmental sensors such as temperature, humidity, and light, which require
+periodic calibration to maintain accuracy. The system may also be affected by
+dynamic occupant behaviour, as motion sensors can sometimes miss stationary
+occupants or trigger false detections. Since data from multiple sensors is
+collected and processed through the Raspberry Pi and MQTT pipeline, small
+delays can occur due to data transmission and window-based averaging used
+in automation. Additionally, integrating data from different sensors to reliably
+interpret room conditions and occupancy, while maintaining a simple rulebased approach, remains an engineering challenge, particularly when scaling
+the system to larger or multi-room environments.
+2.3 Synthesis - Research Gaps and Challenges
+•
+
+Few systems combine safe reinforcement learning embedded in digital
+twins with real-time privacy-preserving sensory inputs for HVAC and
+lighting control.
+
+•
+
+Most proofs-of-concept remain in simulated or limited pilot settings,
+lacking large-scale, real-world deployments.
+
+•
+
+Multimodal sensor fusion models that operate efficiently on embedded
+platforms with low latency and high accuracy require further research.
+
+•
+
+Scalability to multi-zone/multi-building configurations while
+maintaining user trust and system safety is an ongoing challenge.
+
+5
+
+CHAPTER 3
+Work Done
+The development of the Digital Twin–Based Smart Building Management
+System has progressed through the initial stages of sensor integration, data
+acquisition, software architecture design, and real-time monitoring. The work
+focuses on building a reliable pipeline for collecting environmental data,
+processing it locally, and visualizing room conditions in a Digital Twin
+interface. The system emphasizes stability, real-time communication, and rulebased automation rather than learning-based control.
+3.1 Simulation and Hardware Circuit Design
+In this project, a wired multi-sensor node based on Arduino was designed and
+implemented to perform real-time data acquisition for indoor environments.
+The sensor node integrates:
+•
+
+DHT11/DHT22 temperature and humidity sensor
+
+•
+
+PIR motion sensor for occupancy detection
+
+•
+
+Light sensor (LM393 or equivalent)
+
+•
+
+Provision for CO₂ or air quality sensors
+
+These sensors continuously measure environmental parameters and transmit
+the readings to a Raspberry Pi via serial communication.
+The Raspberry Pi acts as a local gateway and processing unit, where incoming
+sensor data is:
+1. Read and validated
+2. Packaged into structured JSON format
+3. Published to MQTT topics
+This data is then used by the Digital Twin interface to visualize room
+conditions in real time and support rule-based automation for devices such as
+fans and lighting.
+
+6
+
+Fig 4. Hardware Circuit design.
+
+3.2 Software Technology Stack and Architecture
+The software system is designed as a modular pipeline consisting of the
+following components:
+Embedded Layer
+•
+
+Arduino firmware written in C/C++
+
+•
+
+Responsible for sensor reading and serial transmission
+
+•
+
+Outputs structured JSON sensor frames
+
+Edge Processing Layer
+•
+
+Raspberry Pi running Python-based backend
+
+•
+
+Serial communication handling
+
+•
+
+Data validation and formatting
+
+•
+
+MQTT publishing and subscription
+
+•
+
+Automation logic using threshold rules and hysteresis
+
+7
+
+Communication Layer
+•
+
+MQTT protocol used for lightweight real-time messaging
+
+•
+
+Topics used for:
+o
+
+Sensor data publishing
+
+o
+
+Device command transmission
+
+o
+
+Acknowledgement handling
+
+Visualization Layer
+•
+
+Three.js–based Digital Twin interface
+
+•
+
+Displays real-time room parameters
+
+•
+
+Reflects device state and automation actions
+
+3.3 System Architecture Overview
+The architecture follows a layered IoT design:
+Sensors → Arduino → Raspberry Pi Backend → MQTT Broker → Digital
+Twin UI → Device Control
+The backend performs three main roles:
+1. Sensor gateway (serial to MQTT bridge)
+2. Automation engine (threshold-based control)
+3. Command validation and acknowledgement
+This modular architecture ensures that each component can be tested and
+extended independently.
+
+3.4 Digital Twin Integration
+The Digital Twin provides a virtual representation of the monitored room by:
+•
+
+Displaying real-time sensor values
+
+•
+
+Reflecting occupancy and lighting conditions
+8
+
+•
+
+Showing device status
+
+•
+
+Enabling monitoring and analysis of environmental changes
+
+The Digital Twin is synchronized with real sensor data through MQTT,
+ensuring that the virtual model accurately represents physical conditions.
+
+3.5 Mathematical Implementation of sensors
+The Smart Room — Configurable Layout & Sensors interface illustrates how
+room geometry and sensor placement jointly determine sensing coverage for
+a prototype smart HVAC and lighting system. The left panel represents a
+rectangular room whose width and depth can be varied, with the current
+configuration set to 12 ft × 12 ft, and displays the coverage footprints of
+multiple sensors placed within this area, including PIR motion sensors, a
+DHT temperature–humidity sensor, and an LDR light sensor, along with an
+occupant marker. The overlapping circular and elliptical regions visualize
+how changes in room size, PIR cone angle, and PIR detection range influence
+blind spots and redundancy in coverage. The right-hand controls allow
+systematic adjustment of room dimensions and sensor parameters,
+randomization of occupant position, and automatic arrangement of PIR
+sensors to achieve near-complete coverage of the occupied zone. A tabular
+list of sensors at the bottom links each virtual device to a logical Arduino pin,
+ensuring that the simulated layout can be directly mapped to a physical
+implementation when selecting optimal room dimensions and sensor
+locations.
+•
+
+Room dimensions used: 12 ft × 12 ft × 12 ft (floor area and height).
+
+•
+
+Sensors considered: Temperature (T), Relative Humidity (RH), CO₂
+(NDIR), Motion (PIR), Light (lux / photodiode).
+
+•
+
+Coverage model: each sensor has an effective horizontal coverage area
+𝐴𝑠 approximated by a circle of radius 𝑟(meters). This simplifies
+planning and is standard in sensor network design and smart-building
+studies.
+
+9
+
+Core formulas for calculation
+1. Room floor area 𝐴(m²) from room length 𝐿and width 𝑊(both in
+meters):
+𝐴=𝐿×𝑊
+2. Sensor coverage area (circular approximation):
+𝐴𝑠 = 𝜋𝑟 2
+where 𝑟 is the sensor’s effective sensing radius in meters.
+3. Minimum number of sensors (idealized)
+𝑁=
+
+𝐴
+𝐴
+= 2
+𝐴𝑠 𝜋𝑟
+
+Round 𝑁up to nearest integer. Apply an engineering safety factor 𝐹𝑠 if needed
+(to account for obstructions, non-uniform airflow, or desired redundancy):
+𝑁𝑝𝑟𝑎𝑐𝑡𝑖𝑐𝑎𝑙 = ⌈𝐹𝑠 × 𝑁⌉, 𝐹𝑠 ∈ [1.1, 1.5]
+4. For k-coverage (each point observed by at least 𝑘sensors) simply
+multiply density by 𝑘(or choose 𝐹𝑠 accordingly).
+5. For large open spaces, use grid spacing: if sensors are arranged in a
+square grid and each sensor should cover area 𝐴𝑠 , the approximate
+spacing 𝑠 between sensors is:
+𝑠 ≈ ඥ𝐴𝑠
+Exact placement (mounting heights & locations):
+•
+
+•
+
+Temperature & Humidity
+o
+
+Height:
+1.1–1.5m
+above
+breathing/working zone).
+
+finished
+
+o
+
+Location: interior wall, away from direct sunlight, heat sources
+(radiators, appliances), and HVAC supply diffusers. Avoid corners
+and 0.3–0.5 m from walls when possible.
+
+CO₂ (IAQ)
+o
+
+Height: 1.1–1.6 m (breathing zone).
+10
+
+floor
+
+(occupant
+
+o
+
+•
+
+•
+
+Location: near representative occupancy (center of occupied zone
+or near desks), not within 0.5–1.5 m of doors/windows/vents. If
+transient high-density occupancy is possible, consider an
+additional localized sensor near typical occupant clusters.
+
+PIR Motion
+o
+
+Mount: ceiling or high on wall, center-mounted ceiling often best
+for small rooms.
+
+o
+
+Orientation: ensure unobstructed view of paths and work areas.
+Use datasheet to match mounting height with detection range.
+
+Light (lux)
+o
+
+If measuring ambient light for daylight harvesting, mount to face
+the general workspace (ceiling or wall at work plane height). For
+task lighting, mount at desk level oriented to measure the task
+plane.
+
+11
+
+CHAPTER 4
+Results
+4.1 Results Achieved So Far
+So far, the development of the Digital Twin–Based Smart Building
+Management System has successfully completed the initial stages of hardware
+selection, system integration, and prototype implementation. The essential
+components required for environmental monitoring have been identified,
+studied, and tested, including temperature and humidity sensors, PIR motion
+sensors, and light sensors, with provision for integrating CO₂ or air-quality
+sensors in later stages. The operating principles, wiring requirements, and realtime behaviour of these sensors were analysed to ensure reliable data
+acquisition and compatibility with the system. Arduino has been selected for
+sensor interfacing and data acquisition, while Raspberry Pi has been used as
+the edge-processing unit to handle data validation, automation logic, and
+MQTT communication.
+A functional architecture has been designed and implemented to manage the
+complete data flow from sensors to visualization. Sensor readings are
+transmitted from Arduino to Raspberry Pi through serial communication,
+processed and validated in the backend, and then published to MQTT topics
+for real-time monitoring in the Digital Twin interface. The backend also
+performs rule-based automation using threshold and hysteresis logic to control
+devices such as fans and lights, ensuring stable operation without rapid
+switching. The system structure has been modularized into components such
+as serial ingestion, MQTT communication, automation control, and command
+validation, which improves reliability and simplifies debugging and future
+scalability.
+The prototype system has demonstrated stable real-time operation in a
+controlled room environment. Live environmental parameters are successfully
+visualized in the Digital Twin interface, and device commands are generated
+automatically based on environmental conditions. Initial planning for sensor
+placement has been completed to improve measurement accuracy and reduce
+environmental interference. The implemented architecture establishes a solid
+foundation for further improvements, including sensor calibration, optimized
+12
+
+placement, and evaluation of potential energy savings achieved through
+automation.
+Key achievements so far include:
+•
+
+Successful integration of multiple wired sensors with Arduino
+
+•
+
+Reliable serial communication between Arduino and Raspberry Pi
+
+•
+
+Implementation of a Python-based MQTT backend for data processing
+
+•
+
+Real-time visualization of room conditions in a Digital Twin interface
+
+•
+
+Working rule-based automation for lighting and ventilation control
+
+•
+
+Stable MQTT communication with command acknowledgement and
+logging
+
+•
+
+Initial planning of sensor placement and future energy analysis
+
+4.2 Expected Outcomes
+Continuous Real-Time Monitoring:
+The integrated system is designed to continuously monitor indoor
+environmental conditions such as temperature, humidity, light intensity, and
+occupancy using wired sensors. Sensor data is transmitted from Arduino to the
+Raspberry Pi backend and published through MQTT for real-time visualization
+in the Digital Twin interface. This continuous monitoring allows users to
+observe room conditions, detect abnormal changes, and understand
+environmental trends, which can help improve comfort and operational
+efficiency.
+Automated Adaptive Control:
+The system implements rule-based automation using threshold values and
+hysteresis logic rather than learning-based controllers. Based on real-time
+sensor readings and averaged values, the system can automatically control
+devices such as fans and lights. This helps maintain comfortable environmental
+
+13
+
+conditions while reducing unnecessary device usage, contributing to potential
+energy savings and stable operation.
+Scalable and Privacy-Preserving Deployment:
+The system architecture is designed to be modular and scalable, allowing
+additional sensors, rooms, or zones to be integrated in the future.
+Communication through MQTT enables easy expansion of the monitoring
+network. Occupancy detection is performed using PIR motion sensors and
+environmental sensing rather than cameras, ensuring that no identifiable
+personal data is collected and maintaining user privacy.
+
+Data Logging and Performance Analysis:
+Continuous logging of sensor readings, automation actions, and device states
+provides a dataset for analyzing system performance. This data can be used to
+refine sensor placement, fine-tune automation thresholds, and estimate energy
+reduction achieved through automated control. Over time, these improvements
+can enhance system reliability, accuracy, and efficiency.
+
+4.3 Long-Term Practical Impact
+Energy Efficiency and Sustainability:
+By monitoring real-time environmental conditions such as temperature, light
+levels, and occupancy, and controlling devices like fans and lighting through
+rule-based automation, the system helps reduce unnecessary energy
+consumption. Over time, analysis of logged data can be used to estimate energy
+savings and improve automation strategies, supporting more efficient and
+sustainable building operation.
+
+14
+
+Occupant Comfort and Indoor Environment Quality:
+Continuous monitoring of temperature, humidity, and lighting conditions helps
+maintain a comfortable indoor environment. Automated control of ventilation
+and lighting reduces large fluctuations in room conditions, which can improve
+occupant comfort and usability of the space during extended periods of use.
+Technology Integration and Practical Implementation:
+This project demonstrates the successful integration of wired sensors, Arduinobased data acquisition, Raspberry Pi backend processing, MQTT-based
+communication, and Digital Twin visualization into a single working system.
+The modular architecture provides a foundation that can be expanded in the
+future with additional sensors, multi-room monitoring, and advanced
+analytics, contributing to the development of scalable smart building solutions.
+
+15
+
+CHAPTER 5
+Conclusion
+The Digital Twin-Based Smart Building Management System project
+demonstrates a comprehensive approach to next-generation building
+automation by combining privacy-preserving multimodal sensing,
+digital twin modelling, and safe reinforcement learning control into a
+unified architecture. The work completed so far—including curated
+dataset preparation, neural-network-based occupancy inference from
+CO₂ and environmental variables, configurable room-layout and sensorplacement tools, and an Arduino-based multi-sensor prototype—shows
+that accurate occupancy and IAQ estimation can be achieved without
+compromising individual privacy. By structuring the software stack for
+modular data ingestion, model serving, and control integration, the
+project provides a practical pathway from offline model development to
+real-time deployment on embedded edge platforms. This foundation
+enables future extensions such as richer multimodal fusion, large-scale
+multi-zone simulations, and field trials in real buildings, positioning the
+system as a replicable, cost-effective solution for energy-efficient,
+occupant-centric, and privacy-aware smart building management.
+
+16
+
+References
+[1] F. Wibowo, K. Trinanda Putra, M. Syamsudin, Suheri, and C.
+Vasseur, “A 3D digital twin dashboard for enhanced IoT-based smart
+building monitoring and control,” in 2024 4th International Conference
+on Electronic and Electrical Engineering and Intelligent System
+(ICE3IS), 2024, pp. 438–443.
+[2] N. Durmus Senyapar, I. Colak, and R. Bayindir, “AI-driven smart
+homes and smart grids: Marketing strategies for seamless integration and
+consumer adoption,” in 2024 12th International Conference on Smart
+Grid (icSmartGrid), 2024, pp. 480–486.
+[3] A. Y. Begum, S. M. Sahil, M. R. K. Raju, M. S. Laya, D. Kalyan, and
+V. Kamesh, “Digital twin-based smart building management system,” in
+2024 International Conference on IT Innovation and Knowledge
+Discovery (ITIKD), 2025, pp. 1–7.
+[4] X. Zhang, P. Zheng, T. Peng, D. Li, X. Zhang, and R. Tang, “Privacypreserving activity recognition using multimodal sensors in smart
+office,” Future Gener. Comput. Syst., vol. 148, pp. 27–38, 2023.
+[5] K. Sakariyah Adewole et al., “A systematic literature review of
+privacy related to sensing in smart buildings,” IEEE Access, vol. 13, pp.
+164358–164394, 2025.
+
+17
+
+

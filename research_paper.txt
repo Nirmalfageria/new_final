@@ -1,0 +1,2368 @@
+Journal of Building Engineering 34 (2021) 101739
+
+Contents lists available at ScienceDirect
+
+Journal of Building Engineering
+journal homepage: http://www.elsevier.com/locate/jobe
+
+Energy-efficient heating control for smart buildings with deep
+reinforcement learning
+Anchal Gupta, Youakim Badr *, Ashkan Negahban, Robin G. Qiu
+School of Graduate Professional Studies, The Pennsylvania State University, Malvern, PA, 19355, USA
+
+A R T I C L E I N F O
+
+A B S T R A C T
+
+Keywords:
+Deep reinforcement learning
+Simulation
+Occupant thermal comfort
+Heating controller
+HVAC
+
+Buildings account for roughly 40% of the total energy consumption in the world, out of which heating, venti­
+lation, and air conditioning are the major contributors. Traditional heating controllers are inefficient due to lack
+of adaptability to dynamic conditions such as changing user preferences and outside temperature patterns.
+Therefore, it is necessary to design energy-efficient controllers that can improvise occupant thermal comfort
+(deviation from setpoint temperature) while reducing energy consumption. This research presents a Deep
+Reinforcement Learning (DRL)-based heating controller to improve thermal comfort and minimize energy costs
+in smart buildings. We perform extensive simulation experiments using real-world outside temperature data. The
+results show that the DRL-based smart controller outperforms a traditional thermostat controller by improving
+thermal comfort between 15% and 30% and reducing energy costs between 5% and 12% in the simulated
+environment. A second set of experiments is then performed for the case of multiple buildings, each having its
+own heating equipment. The performance is compared when the buildings are controlled centrally (using a single
+DRL-based controller) versus decentralized control, where each heater is controlled independently and has its
+own DRL-based controller. We observe that as the number of buildings and differences in their setpoint tem­
+peratures increase, decentralized control performs better than a centralized controller. The results have practical
+implications for heating control, especially in areas with multiple buildings such as residential complexes with
+multiple houses.
+
+1. Introduction
+Emerging technologies such as Artificial Intelligence (AI) and
+Internet of Things (IoT) seem to be shaping the future of the world, a
+world of connected and smart things/agents that requires minimal
+human intervention. Integrating such advanced technologies into
+building automation systems (BAS) has given rise to the notion of smart
+buildings, suggesting ability to sense the environment and react
+accordingly. As a result, AI and machine learning (such as the deep
+reinforcement learning algorithm adopted in this paper) have the po­
+tential to improve occupant comfort and energy consumption in build­
+ings and improve individuals’ quality of life.
+1.1. Challenges and motivation
+If the current rate of fossil fuel consumption continues, it is estimated
+that one trillion tons of industrial era carbon dioxide (CO2) will have
+emitted by about 2040 [1]. Climate models suggest that if this
+
+one-trillion-ton threshold is surpassed, the planet will pass a tipping
+point after which it will continue to warm, leading to an
+ever-deteriorating climate system. The biggest challenge and concern is
+to meet global energy needs efficiently while minimizing carbon emis­
+sions to mitigate irreversible effects of climate change.
+The building sector is key in reducing carbon emissions as buildings
+account for roughly 40% of the total energy consumption in the world
+[2]. Heating, ventilation, and air conditioning (HVAC) is one of the most
+extensively used and most energy-consuming systems in buildings.
+HVAC accounts for almost half of building energy consumption in the U.
+S. and between 10 and 20% of overall energy consumption in developed
+countries [3]. These high percentages can be attributed to users priori­
+tizing thermal comfort over the reduction in energy consumption [4].
+Moreover, there is a strong correlation between outside weather con­
+ditions and HVAC energy consumption [5]. Today, most buildings use
+very basic programmable thermostats to control heater on/off cycles
+based on a predefined threshold in terms of deviation from a setpoint
+temperature. Therefore, there seems to be a significant potential to
+
+* Corresponding author.
+E-mail address: yzb61@psu.edu (Y. Badr).
+https://doi.org/10.1016/j.jobe.2020.101739
+Received 24 March 2020; Received in revised form 13 August 2020; Accepted 16 August 2020
+Available online 31 August 2020
+2352-7102/© 2020 Elsevier Ltd. All rights reserved.
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+predictive and prescriptive models that can leverage big data produced
+by various sources. In this section, we provide a review of statistical and
+machine learning methods that use historical data for training (Section
+2.1) and reinforcement learning methods that involve real-time learning
+(Section 2.2) as related to our objective of improving thermal comfort
+(deviation from setpoint temperature) and optimizing energy con­
+sumption in buildings. Based on our literature review, we will then
+summarize the contributions of this paper in Section 2.3.
+
+improve energy consumption while maintaining occupant comfort. This
+is the main motivation behind this research.
+Advancement in building design and material, automation systems,
+and energy generation and storage technologies can lead to significant
+economic and environmental benefits. Smart buildings can also help in
+achieving these goals. Smart buildings are an integration of IoT with
+building components [6] and include sensors and actuators, smart
+control systems, networking and communication systems, and software
+platforms. The objective of a smart BAS is to leverage sensor data for
+efficient control of building operations. If leveraged properly, the
+considerable amount of data collected from sensors provides significant
+potential to reduce energy consumption, while maintaining occupant
+comfort.
+
+2.1. Statistical and machine learning methods requiring historical data for
+training
+In [8], a cluster of 24 Support Vector Machine (SVM) models is
+proposed to predict the electricity load for the next hour in a public
+building in Shanghai. The proposed model outperforms other fore­
+casting models, namely Auto-Regressive Integrated Moving Average
+Extended (ARIMAX), Artificial Neural Network (ANN), and Decision
+Trees. The authors show that forecasting of short-term electricity load
+plays an important role in the energy management and control system.
+Effectively managing the demand and supply of energy can save energy
+consumption and costs. In [9], a data-driven framework using Structure
+Equation Modelling (SEM) is proposed that uses historical data to
+develop a multivariate model to find the thermal coupling of adjacent
+zones in HVAC control in large commercial buildings. SEM helps to
+improve the prediction of temperature within a zone to build
+energy-efficient HVAC systems.
+Analyzing occupant behavior and their interaction with building
+energy equipment can also help in better meeting thermal comfort. In
+[10], an integrated energy control model (including energy supply
+model, thermal comfort model, and decision-making model) is pro­
+posed. The energy supply model controls supply energy to improve
+user’s thermal comfort, whereas the thermal comfort model analyzes
+and determines the factors that lead to abnormal and abrupt indoor
+temperature conditions. In [11], a data-driven approach is proposed to
+predict thermal comfort level of occupants using environmental and
+human factors as input. Six supervised machine learning models: SVM,
+ANN, Logistic Regression (LR), Linear Discriminant Analysis (LDA),
+K-Nearest Neighbour (KNN) and Classification Trees (CT) are used to
+predict one of the three comfort level categories (cool-discomfort,
+comfortable, warm-discomfort).
+In [12], a modular platform using deep neural networks is designed
+for load monitoring and energy load forecasting to build smart home
+controllers. The platform uses cloud services to collect and aggregate
+data from smart environments. It helps detect energy variation and
+advise occupants on how to improve their way of life to save on energy
+costs. Also, a smart thermostat based on Bayesian inference is intro­
+duced in[13] to learn occupant preferences from limited data.
+We see that supervised machine learning algorithms and deep
+learning models make better predictions than traditional statistical or
+regression techniques like ARIMA. But for efficient performance, the
+training of such models requires a vast amount of good quality labeled
+data. Also, as the data collected and annotated is from history, in case of
+a change in equipment or users, this data becomes obsolete, and the
+performance of trained machine learning algorithms can decrease.
+
+1.2. Research objectives
+Supervised and unsupervised machine learning algorithms and big
+data analytics techniques can discover specific trends and patterns from
+the data that would not be immediately apparent to humans. However,
+these algorithms generally require a large volume of high-quality data
+for effective training since a small data set is susceptible to sampling
+errors and can produce biased results. Though data acquisition has
+become more accessible by installing sensors in buildings, processing
+and mining of the data require significant computational effort. Rein­
+forcement Learning (RL) is an area of machine learning that does not
+require large training data sets with correct answers/labels as it acts and
+learns from its actions in real-time. RL often requires a simulated envi­
+ronment for training and testing.
+Based on the above, this paper aims to develop a novel heating
+controller that can benefit smart buildings by regulating indoor tem­
+perature to maintain thermal comfort (deviation from setpoint tem­
+perature) and save energy. More specifically, we propose a Deep
+Reinforcement Learning (DRL) approach for heating control to automate
+decision-making in real-time with minimal dependency on historical
+data. Simulation experiments for a single building indicate that the DRLbased smart heating controller improves thermal comfort between 15%
+and 30% and reduces energy consumption between 5% and 12%
+compared to a traditional thermostat. Simulation results for the case of
+multiple similar buildings also show considerable improvement in terms
+of both thermal comfort and overall energy consumption over a tradi­
+tional thermostat. We also compare two scenarios where the buildings
+are controlled centrally (using a single DRL-based controller) versus
+decentralized control, where each building’s heater is controlled inde­
+pendently and has its own DRL-based controller. Simulation results
+suggest that as the number of buildings and differences in their setpoint
+temperatures increase, decentralized control performs better than a
+centralized controller. Our findings have significant practical implica­
+tions for heating control, especially in multiple independent buildings
+consisting of similar structure, such as a residential complex. To facili­
+tate future extensions and technology transfer, all codes and models are
+made available via a Mendeley Data repository associated with this
+paper [7].
+The remainder of the paper is organized as follows. Section 2 pre­
+sents an overview of the related literature. Section 3 introduces deep
+reinforcement learning and its basic function. Section 4 details the
+methodology and implementation of the proposed DRL-based heating
+controller. Section 5 presents the experimental results for a single
+building. The results for centralized and decentralized control for mul­
+tiple buildings are discussed in Sections 6 and 7. Finally, Section 8
+concludes the paper and discusses future work.
+
+2.2. Reinforcement learning via real-time data
+Traditional machine learning and deep learning (DL) models are
+data-driven and mainly depend on historical patterns to provide future
+predictions. However, reinforcement learning is inspired by behaviorist
+psychology, where an agent takes actions in an environment, receives a
+reward for its actions, and strives to maximize long-term rewards.
+In [14], the authors provide a review of different RL techniques for
+demand response analysis in a grids. According to [14], only a few ar­
+ticles have applied RL algorithms in physical systems, and still,
+real-world experiments need to be conducted. Similarly, the survey in
+
+2. Related work
+Buildings equipped with smart sensors and IoT technologies generate
+massive amounts of data that traditional approaches fail to handle
+effectively. Machine learning, on the other hand, provides powerful
+2
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+[3] studies the research and practice of DL and RL in smart grids. In In
+[15], a Q-learning controller is developed to jointly operate lights and
+blinds in a building for an energy-efficient luminous environment. In
+[16], an RL-based controller using State-Action-Reward-State-Action
+(SARSA) is introduced to control the climate inside a vehicle and keep
+passengers thermally comfortable. The SARSA algorithm outperforms
+traditional controllers based on fuzzy logic. In [17], a control strategy is
+proposed to make optimal decisions for HVAC operations and window
+systems using RL.
+In [18], a Q-learning model is developed to learn to when to turn
+on/off the heater by observing the occupant behavior. The model as­
+sumes that the outside temperature is lower than the occupants’
+preferred temperature, which impedes generalizability to real-world
+scenarios. In [19], an HVAC controller is proposed for buildings with
+multiple zones. The authors use different neural networks to estimate
+the values of actions taken by the controller agent. The framework
+performs less accurately as the number of zones increases. In [20], a
+Deep Deterministic Policy Gradient (DDPG) algorithm is applied to learn
+an optimal policy to maintain thermal comfort. In [21], authors intro­
+duce a strategy for optimal control of space heating in buildings by
+comparing model-based and model-free DRL algorithms. The indoor
+temperature is considered as an input to the network and changing the
+power level of the heat pump as the action. The experiments focus on
+scenarios including flat electricity pricing, dual pricing scheme, and
+real-time pricing but ignore essential features such as outside
+temperature.
+Recent advancements in machine learning and reinforcement
+learning open research opportunities to interact in real-time with the
+building environment. Based on state of the art, it is observed that deep
+reinforcement learning algorithms can handle large state space by using
+a deep neural network to associate the value estimates and connected
+state-action pairs, thereby performing better than conventional RL al­
+gorithms like Q-learning or SARSA. However, as the number of buildings
+increases, the state space also increases, making the learning process of a
+DRL algorithm difficult. Our research studies the centralized and
+decentralized heating control for such clusters with multiple buildings
+intending to maximize thermal comfort (deviation from setpoint tem­
+perature) and reducing energy costs.
+
+different from other supervised and unsupervised machine learning
+paradigms. Supervised learning requires labeled historical observations
+to extrapolate and learn the relationships between inputs and outputs
+[23]. Once trained, the model can be applied to an unseen dataset to
+provide predictions. Unsupervised learning models, on the other hand,
+are only provided with input data to discover hidden patterns [24].
+Given a valid simulation model of the environment is already available,
+RL does not require historical data for training. Instead, the algorithm,
+often called agent, learns from the sequel of its actions and the reward or
+penalty received from the environment in response to these actions.
+3.1. Elements of reinforcement learning
+The main components of RL are as follows:
+• Agent: The agent interacts with the environment in discrete time
+steps [25]. Based on observations from the environment, the agent
+performs some actions, receives rewards based on its actions, and
+tries to learn the optimal strategy from these interactions.
+• Environment: The environment can be a physical or simulated
+world in which the agent resides and acts as a decision-maker.
+• States: These are variables that can represent the different possible
+states that the environment can be in.
+• Reward: This is the feedback to the agent from the environment as a
+result of the agent’s action.
+Fig. 1 illustrates these components and their basic function. At each
+decision point, the agent takes an action based on the current state of the
+environment. The agent then receives a reward corresponding to its
+action based on which, the agent learns. The agent’s action may or may
+not change the state of the environment. At the next decision point, the
+environment may have a different state and this process repeats until a
+terminal state is achieved.
+3.2. Deep Q-Networks
+For reinforcement learning algorithms such as Q-learning [15], the
+quality of a state-action pair is calculated via a Q-function as in Equation
+(1):
+
+2.3. Contributions of this paper
+
+Q(S
+]
+[ t , At ) = Q(St , At )+
+)
+(
+α Rt + γmaxQ St+1,a − Q(St , At ) ,
+
+Based on the above, our contributions of this paper can be summa­
+rized as follows:
+
+(1)
+
+a
+
+where Rt is the reward received for moving from state (St ) to a new state
+(St+1 ), α is the learning rate, and γ is the discount factor that determines
+the importance of future rewards.
+In Q-learning, the state-action pairs along with their Q-values are
+stored in a lookup table also known as Q-Table. The Q-Table needs to be
+searched for state-action pair at each time step to update the corre­
+sponding Q-value. In case of a large number of state-action pairs or
+
+• From a methodological standpoint, unlike existing RL-based
+methods that have complex structures and require many different
+input parameters, our proposed DRL-based heating controller is
+parsimonious and takes only the outdoor and indoor temperature
+values as input yet, based on our results, can lead to significant
+improvement in both thermal comfort (deviation from setpoint
+temperature) and energy consumption. The relatively simple struc­
+ture of our algorithm makes it less computationally expensive and
+more appealing to practitioners.
+• From a practical standpoint, the insights derived from our compar­
+ison of centralized versus decentralized control for the case of mul­
+tiple buildings have important implications for heating control,
+especially in buildings consisting of similar buildings, such as resi­
+dential complexes.
+3. Preliminaries: deep reinforcement learning
+This section presents the basic concepts related to reinforcement
+learning to facilitate understanding of the methodology used in this
+paper. More comprehensive discussions on RL can be found in [22].
+RL is a goal-oriented machine learning algorithm that interacts with
+an environment and makes real-time decisions. RL is fundamentally
+
+Fig. 1. A schematic representation of reinforcement learning.
+3
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+continuous states and actions, it becomes increasingly difficult to
+maintain and search the Q-table. Deep Q-Networks (DQN) [26] are used
+to overcome this problem by approximating the Q-value via a deep
+neural network due to its advancement in building up more abstract
+representations of the data with several layers of nodes. To avoid the
+instability, we add an experience replay buffer and target network for
+better convergence of Q-function. Algorithm 1 the basic logic in DQN.
+The main components of a DQN algorithm are as follows.
+
+Loss =
+
+(
+′
+Rt + γmax Q(St+1 , At ; θ )
+a
+
+− Q(St , At ; θ))2 ,
+
+(2)
+
+where Rt is the reward obtained on taking action At in the state St to
+move to state St+1 , θ and θ’ represent the weights and bias of the Qnetwork and the target Q-network, respectively. Two separate deep
+neural networks (i.e., Q-network and target Q-network) are used to
+calculate the target and predicted value to avoid divergence [28,29].
+The target network is used to calculate the index of the best action and
+its Q-value. The model parameters (weights and bias) of the Q-network
+are updated using a gradient descent algorithm. After certain number of
+time steps, the weights and bias of the Q-network are copied to the
+weights and bias of the target Q-network. Freezing the target network’s
+weights for certain number of steps and then updating it with the actual
+Q-network’s weights stabilizes the training. The maxa impacts the cur­
+
+• Q-Network: The Q-Netowrk is a deep neural network that can be of
+any type (e.g., feed forward, convolution, or recurrent). States are
+passed as inputs to the network, and the output of the deep neural
+network is the approximated Q-value for each action as shown in
+Fig. 2. The output layer has neurons equivalent to the total number of
+possible actions that the agent can take.
+
+rent action by the possible future reward. This way the future reward is
+allocated to current actions to help the agent select the highest return
+action at any given state.
+
+• Experience Replay: A replay buffer or an experience replay [27]
+stores the transition information of an agent moving from current
+state (St ) to the next state (St+1 ) by performing an action At . This
+information is also known as the agent’s experience. A fixed number
+of recent experiences are stored in a queue, and a batch of them are
+randomly sampled to train the Q-network. The key idea to use an
+experience replay buffer is to ensure the training of the deep
+Q-network with independent samples instead of training with last
+transitions. Sequential sampling would result in instabilities due to
+internal correlations between experiences.
+• Target Network: The squared difference between the predicted and
+the target value is used as the loss function given by:
+
+4. Methodology and implementation
+To build and test our smart heating controller, a simulated envi­
+ronment is used to train the DRL agent and investigate its performance
+in terms of energy consumption/costs and thermal comfort. This section
+describes this simulation model and the design of the proposed DQN
+algorithm.
+4.1. Thermal model of a house
+We use a simulation model of a heater in a house as the environment
+to compare the performance of the proposed DRL-based heating
+controller with a traditional thermostat-based controller. Fig. 3 shows
+the simulated environment implemented in MATLAB/Simulink [30].
+The building modeled here consists of one floor and six windows with an
+area of 3229.17 square feet and a height of 4 m (m). Each wall of the
+house is insulated with 0.2 m thick glass wool. Since the model and its
+description is publicly available online, and for the sake of conciseness,
+here we only provide a description of its main components and refrain
+from discussing the details of the underlying code.
+
+Fig. 2. Interaction of Deep Q-Network with environment.
+4
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+Fig. 3. The thermal model of a house representing the RL environment.
+
+Fig. 4. The thermostat subsystem.
+
+Fig. 6. Thermodynamic model of the house.
+
+dQ
+= (THeater − Troom) ⋅ Mdot⋅c,
+dt
+
+Fig. 5. Heater subsystem.
+
+(3)
+
+where c is the heat capacity of air at constant pressure with value 1005.4
+J/kg-K and Troom is the indoor temperature.
+
+4.1.1. Setpoint temperature
+Setpoint is a constant value which specifies an ideal indoor tem­
+perature to be maintained. It is defaulted to 21 ◦ C, as an ideal ambient
+temperature for occupants [31]. In our experiments with multiple
+buildings, we will consider the case where different occupants may use
+different setpoint temperatures.
+
+4.1.4. Cost calculator
+The cost calculator (shown in Fig. 3) is a gain block which integrates
+the heat flow and multiplies it by the energy cost rate which is set to
+$0.09 per 3.6e6 J by default.
+
+4.1.2. Thermostat
+The thermostat subsystem consists of a relay block and takes the
+difference between indoor temperature and setpoint (Terr) as an input
+and allows a fluctuation of ±3◦ C a. k.a deadband. If the indoor tem­
+perature increases to 23.89 ◦ C, the heater is turned off by the thermostat
+and will remain off until the indoor temperature drops below 18.33 ◦ C at
+which point the heater is turned on and will remain on until the indoor
+temperature reaches 23.89 ◦ C. The command of turning on/off the
+heater is sent to the heater subsystem using the Blower switch as shown
+in Fig. 4. In Section 4.3, we describe how we replace this thermostat with
+the proposed DRL-based controller.
+
+4.1.5. Average outdoor temperature and daily variation
+In Fig. 3, the average outdoor temperature is a constant block set to
+10 ◦ C. The default daily temperature variation block uses a sine wave to
+generate outdoor temperature variations. However, the simple, smooth,
+and regular shape of the sine function oversimplifies outdoor tempera­
+ture fluctuations, making it easy for the DQN algorithm to learn the
+patterns. To overcome this limitation, we use real-world temperature
+data in our experiments as discussed in Section 5.1.
+4.1.6. House
+House is a subsystem that considers the heat flow by the heater and
+the heat loss to the environment in order to calculate the variations in
+indoor temperatures as shown in Fig. 6 and given by Equations (4) and
+(5), respectively.
+( )
+dQ
+Troom − Tout
+=
+(4)
+dt losses
+Req
+
+4.1.3. Heater
+The heater subsystem (Fig. 5) has a constant airflow rate. When the
+heater is turned on by the thermostat, it blows hot air at a constant
+temperature (THeater) of 50 ◦ C and a constant flow rate of Mdot (1 kg/
+sec = 3600 kg/h). Fig. 5 represents the heater subsystem that calculates
+the heat flow from the heater into the room given by Equation (3).
+
+(
+)
+dTroom
+1
+dQheater dQlosses
+=
+⋅
+−
+Mair ⋅c
+dt
+dt
+dt
+5
+
+(5)
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+cost and comfort reward function is given by Equation (8).
+)2
+(
+Reward = − β(cost) − (1 − β) Tdiff .
+
+where Mair is the mass of air inside the house and Req is the equivalent
+thermal resistance of the house.
+It is important to note that our goal is not to develop an absolutely
+valid simulation model for a specific real building. While this simulation
+involves many simplifying assumptions, it still serves our purpose,
+which is to develop and assess a DRL-based heating control mechanism
+that is able to learn the interactions between outdoor and indoor tem­
+perature dynamics and react accordingly and appropriately. Our present
+model can be modified by tuning the hyperparameters of the deep
+reinforcement learning algorithm to handle non-linearity within the
+data and complexity of the simulation model. Being said that deep
+neural networks are universal approximators [32], the DRL-based al­
+gorithm theoretically is expected to be able to learn the dynamics of the
+environment, if modified properly. Also, the DRL-based heating
+controller relies on learning from the environment, so it might take a
+longer time to converge.
+
+Cost in Equation (8) is calculated by the simulated environment as
+discussed in Section 4.1.4. The β coefficient is introduced to give
+different weights to cost and the difference between indoor and setpoint
+temperatures (Tdiff ). Also, cost and Tdiff have different scales and to avoid
+biased results, we normalize both values between [0,1] using min-max
+normalization given by givren by Equation (9).
+z=
+
+x − min(x)
+,
+max(x) − min(x)
+
+(9)
+
+where x represents the variable of interest that is being normalized.
+4.3. Implementation of the DQN algorithm
+We implement the proposed DQN algorithm in Python using Ten­
+sorflow. It receives data using a TCP/IP connection every 5 min of
+simulation time. This ensures discrete decision points that are not too
+close to each other and to prevent the DQN controller from turning the
+heater on/off too frequently in short cycles, which is infeasible in reality
+and can damage the equipment. The state is sent to the DQN and the
+action is predicted using a fully connected deep neural network
+following the epsilon-greedy policy.
+The main steps are shown in Fig. 7 and all codes and data files are
+provided in a Mendeley Data repository associated with this paper [7].
+The fully connected deep neural network has been constructed to predict
+the action and Q-values of the actions. The deep neural network takes
+Tout and Tdiff as input, and the output layer has two neurons, each
+dedicated to predicting the Q-values for “on” and “off” actions (step 1).
+The action selected with the maximum Q-value is then sent to the
+simulated environment to receive the next state (step 2). The informa­
+tion of current state, action, resulting reward, and next state (denoted by
+St ,At ,Rt ,St+1 , respectively) is then stored in a replay buffer (step 3). After
+a certain number of iterations, a batch of recent experiences is chosen
+from the replay buffer. These values are used to train the Q-Network to
+predict the Q-values for the actions (step 4 and 5). The target Q-Network
+is updated with weights of Q-Networks after every N steps (step 6). The
+goal is to minimize the DQN loss illustrated in Equation (2).
+
+4.2. The DRL-based heating controller
+The following subsections describe different components of the
+proposed DRL-based controller.
+4.2.1. Actions
+The thermostat turns on/off the heater system based on a lower and
+upper bound threshold for the indoor temperature. We replace the
+thermostat by a DRL-based controller that decides whether to switch on/
+off the heater at discrete decision points based on the observed state
+values. The action is a set of two values given by Equation (6).
+Actions = {ON = 1, OFF = 0},
+
+(8)
+
+(6)
+
+4.2.2. States
+States are used to describe the environment at different points in
+time. In our model, a state is defined as a set of two values: outside
+temperature and the difference between the setpoint and indoor tem­
+perature (see Equation (7)).
+{
+}
+State = Tout , Tdiff
+(7)
+• Outdoor temperature (Tout ): The behavior of outdoor temperature
+highly influences the temperature inside the building. If the outdoor
+temperature is much lower than the indoor temperature, the heater
+needs to produce more heat to maintain a comfortable ambient for
+occupants. The heating controller should be able to learn a policy
+that reacts appropriately to fluctuations in the outdoor conditions.
+Therefore, we chose to include this state variable in our represen­
+tation of the system state.
+• Difference between the indoor and setpoint temperature (Tdiff ):
+Setpoint is the temperature preferred by the occupant. The outdoor
+temperature by itself is not sufficient to represent the state of the
+system properly. The DRL-based algorithm also needs to consider the
+difference between setpoint and current indoor temperature, to
+decide whether to turn on or off the heater. Therefore, we include
+this difference in the representation of the system state.
+
+5. Simulation experiments and results for a single building
+In this section, we use real-world outdoor temperature data to test
+the DRL-based heating controller in the case of a single building and
+compare its performance with the thermostat controller.
+5.1. Real-world outdoor temperature data
+Real-world weather data for the Philadelphia region are obtained
+from [33] and used to evaluate the performance of the heating controller
+in realistic scenarios in terms of outdoor temperature variations. We use
+hourly temperature data from March 2019. Fig. 8 illustrates the hourly
+data for the 31 days in that month. We observe high temperature vari­
+ations that are not easy to learn, requiring a heating controller that can
+manage the heater settings efficiently. We use linear interpolation to
+estimate 5-min interval temperature data as shown in Fig. 9 for a
+representative day.
+
+4.2.3. Reward function
+The main goal of the DRL algorithm is that the agent should follow a
+behavior (policy) to maximize the reward received for the actions taken
+to move from one state to another. Here, we introduce an integrated cost
+and comfort-driven reward function. Running the heater consumes en­
+ergy and needs to be optimized along with occupant thermal comfort. To
+overcome this, we formulate a reward function in the hope to maintain a
+balance between energy consumption (captured through the cost output
+in the simulation model) and thermal comfort (captured by a measure of
+difference between indoor and setpoint temperature). The integrated
+
+5.2. Hyperparameters of the DQN model
+Table 1 summarizes the hyperparameters used in our experiments,
+which are described below:
+• Learning Rate: This parameter decides the stepping of a gradient
+descent algorithm to reach the global minimum. A large value of
+6
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+Fig. 7. Deep Q-Network architecture and steps.
+Table 1
+Hyperparameters used for training of DQN based heating
+controllers.
+Hyperparameter
+
+Value
+
+Learning Rate
+Batch Size
+Hidden Layers
+Training Length
+Activation Function
+Discount Factor
+Buffer Size
+Exploration Step
+Exploration Final
+
+0.001
+32
+2
+800
+ReLU
+0.95
+10,000
+1 episode
+0.01
+
+learning rate can lead to divergence in learning, whereas a small
+value increases computational time.
+• Batch Size: Batch size defines the number of data samples to work
+through before updating the internal model parameters (weights and
+bias).
+• Hidden Layers: Hidden layers consist of artificial neurons between
+the input and output layers of an ANN. The neurons take the
+weighted set of inputs and produce output by applying an activation
+function.
+• Training length: Training length is the total number of times the
+data is passed through a deep neural network for the learning pro­
+cess. Each pass of the total dataset is called an episode.
+• Activation Function: Activation function is the non-linear trans­
+formation applied to neurons in a layer before sending the output to
+the following layer.
+• Discount factor: The value of the discount factor can be between
+0 and 1. It decides the significance of future rewards. By setting its
+value to 0, the agent ignores the knowledge of prior experiences and
+reacts based on the current states only, while setting it to 1 makes the
+environment’s history infinitely long.
+• Buffer size: The maximum number of recent experiences of an agent
+that can be stored into a replay buffer in deep reinforcement learning
+is defined as the buffer size.
+• Exploration step: Q-learning and Deep Q-Networks follow the
+epsilon-greedy policy to select an action. This is the rate set for an
+agent to explore its environment. It can either be set to a fixed value
+or a decreasing value over iterations.
+
+Fig. 8. Hourly outside temperature data for March 2019. There are 31 days and
+744 h in March.
+
+Fig. 9. 5-min outside temperature data for March 4 interpolated from realworld hourly data. There are 288 5-min intervals in any given day.
+
+7
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+• Exploration final: If the exploration step is set to a decreasing value,
+the exploration final value specifies a lower bound for exploration
+step beyond which it cannot decay.
+In [34], the authors show that the training time of deep learning
+models is directly proportional to the number of trainable parameters
+associated with hidden layers, the number of neurons in each layer,
+activation function and how many times a network backpropagates to
+update these parameters. Relatively less number of parameters as listed
+in Table 1, makes our algorithm less computationally expensive. Also, it
+requires only 1 wt update and 65 wt updates per epoch for single and
+multiple buildings respectively.
+5.3. Statistical performance measures used for comparisons
+An action is taken by the DRL-based heating controller every 5 min of
+simulation time. Each episode runs for 1 day (24 h) which consists of a
+total of 288 5-min interval data points. Each data point is equivalent to
+one iteration. In our experiments, we use the following three statistical
+performance measures:
+
+Fig. 10. Reward comparison of DQN-based controller with Baseline controller
+for the training dataset (22 randomly selected days of March 2019).
+
+5.4. Experimental results and comparisons
+
+1. Mean difference from setpoint: Every 5 min, the absolute differ­
+ence between the setpoint temperature and the indoor temperature
+(Tdiff ) is calculated. At the end of each episode (24 h), the average of
+these differences is calculated as in Equation (10), where N is the
+number of intervals in an episode. In this case, N is the number of 5min intervals in a day and we have N = 288. A high mean value
+indicates high deviations from the setpoint temperature (on average)
+and low thermal comfort.
+)
+(
+∑N
+abs T(diff )(i)
+(10)
+Mean = i=1
+N
+
+We split the March 2019 outdoor temperature data into 70%, 20%,
+and 10% segments for training, validation, and testing, respectively. The
+training data are used for initial training of the controller, the validation
+data are used for hyperparameter tuning, and the testing data are used to
+test the tuned controller on unseen data. The DQN-based controller is
+trained on data combined from 22 randomly selected days from the pool
+of 31 days in March 2019. The trained controller is validated on six days
+and tested on three days. We are essentially trying to train the DQNbased controller offline with available situations of the environment
+and then considering it to be deployed for online training. The online
+training will let the DQN-based controller train post-deployment as well.
+This is equivalent to letting the controller train offline in the first 22 days
+of the month and then evaluating its online performance for the rest of
+the month.
+
+2. Standard Deviation (Std) of difference from setpoint: Every 5
+min, the absolute difference between the setpoint temperature and
+the indoor temperature is calculated. At the end of each episode (24
+h), the standard deviation of these differences is calculated as in
+Equation (11), where N is the number of intervals in an episode.
+(
+)
+)2
+∑N (
+abs Tdiff i − Mean
+Std = i=1
+(11)
+N− 1
+
+5.5. Reward analysis
+The rewards given to the DQN-based controller for taking actions
+increase with more training (Fig. 10). The curve starts to stabilize after
+around 650 episodes of training. The final reward for the DQN-based
+controller is about 140 units higher than the reward for the
+thermostat-based controller (which we treat as the baseline scenario
+hereafter). A higher reward value shows better performance for the DRL
+controller than the thermostat in terms of the integrated cost and com­
+fort measure defined in Equation (8).
+
+While the mean provides a measure of the average difference, it does
+not provide any information on the magnitude of the fluctuations from
+the setpoint. For example, consider the following two scenarios: (1) a
+day during which the indoor temperature was always 2◦ higher (or
+lower) than the setpoint; and, (2) a day during which the indoor tem­
+perature keeps oscillating between setpoint ± 4◦ in a symmetric fashion.
+Both of these scenarios will have a mean difference of 2◦ , however, the
+second scenario is clearly less comfortable as the occupants constantly
+need to adjust to different indoor temperatures (up to 8◦ difference be­
+tween the lowest and highest temperature). The standard deviation of
+the observed differences allows us to distinguish between these two
+scenarios (the first scenario has a standard deviation of 0). In general,
+the higher the standard deviation value, the lower the thermal comfort
+for occupants.
+
+5.6. Training results
+After 800 episodes of training, the DQN controller is run for 1 episode
+to compute the performance. For the training dataset, the controller
+shows 27.6% and 29.2% decrease in mean and standard deviation,
+respectively, and a 3.7% decrease in total energy cost/consumption as
+summarized in Table 2. Fig. 11 shows that the fluctuations of the blue
+region (indoor temperature variation when the DQN-based controller is
+used) is closer to the setpoint temperature (21 ◦ C) than the orange region
+corresponding to the indoor temperature variation when the thermostat
+
+3. Total/cumulative cost: Interval energy cost is calculated and
+returned every 5 min by the simulation model (given by Equation
+(12)). We use the total cost at the end of each episode (day) as a
+measure of energy consumption.
+N
+∑
+
+Cumulative Cost =
+
+Costi
+
+Table 2
+Comparison of DQN-based controller with Baseline controller on training
+dataset (22 days).
+
+(12)
+
+DQN-based Controller
+
+i=1
+
+Mean ( C)
+1.75
+◦
+
+8
+
+Std ( C)
+1.14
+◦
+
+Baseline Controller
+Cost ($)
+421.41
+
+Mean (◦ C)
+2.42
+
+Std (◦ C)
+1.61
+
+Cost ($)
+437.42
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+Fig. 11. Comparison of indoor temperature variations and cost of DQN-based
+controller with baseline controller on training data (22 days).
+
+Fig. 12. Comparison of indoor temperature variations and cost of DQN-based
+controller with baseline controller on test data (3 days).
+
+Table 3
+Comparison of DQN-based controller with baseline controller on validation data
+(6 days).
+
+Table 4
+Comparison of DQN model with the baseline model on the test dataset (3 days).
+
+Episode
+
+650
+675
+700
+725
+750
+775
+800
+
+DQN-based
+Controller
+
+Baseline Controller
+
+Mean (◦ C)
+
+Std
+(◦ C)
+
+Cost
+($)
+
+Mean
+(◦ C)
+
+Std
+(◦ C)
+
+Cost
+($)
+
+1.76
+1.69
+1.72
+1.75
+1.68
+1.79
+1.68
+
+1.26
+1.18
+1.23
+1.24
+1.19
+1.27
+1.17
+
+139.27
+144.5
+140.76
+139.67
+142.78
+138.36
+144.92
+
+2.51
+2.51
+2.51
+2.51
+2.51
+2.51
+2.51
+
+1.57
+1.57
+1.57
+1.57
+1.57
+1.57
+1.57
+
+146.95
+146.95
+146.95
+146.95
+146.95
+146.95
+146.95
+
+DQN-based Controller
+
+Baseline Controller
+
+Mean (◦ C)
+
+Std (◦ C)
+
+Cost ($)
+
+Mean (◦ C)
+
+Std (◦ C)
+
+Cost ($)
+
+1.84
+
+1.25
+
+61.43
+
+2.47
+
+1.58
+
+64.61
+
+Table 5
+Lower and upper bound (LCI and UCI) for the 95% confidence interval for the
+performance of the DQN-bsaed controller as well as the p-value for the onesample t-tests when comparing to the performance of the Baseline controller.
+
+is used.
+5.7. Validation results
+
+Lower Confidence Interval
+
+Upper Confidence Interval
+
+p-value
+
+Mean (◦ C)
+
+1.737
+
+1.956
+
+≪0.05
+
+Std (◦ C)
+
+1.18
+
+1.325
+
+≪0.05
+
+Cost ($)
+
+60.33
+
+62.53
+
+≪0.05
+
+the training of the controller. To choose the best value for training
+length, we run the DQN controller on the validation dataset for the case
+of 650, 675, 700, 725, 750, 775, and 800 episodes of training. Table 3
+compares the mean, standard deviation, and cumulative cost of DQNbased controller with baseline controller for these cases. We observe
+the best energy cost after training for 775 episodes. Therefore, the
+
+Validation experiments are performed to hypertune the training
+length of the DQN algorithm. Six days are chosen randomly from the 9
+remaining days that were not included in the training set. The conver­
+gence of the reward for the DQN controller slows down after episode
+number 650 (as discussed in Section 5.5). This signifies the stability in
+9
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+controller trained for 775 episodes is considered best for testing (which
+is performed next).
+
+Table 6
+Experimental design for multiple buildings used under both centralized and
+decentralized control.
+Building
+
+5.8. Testing results
+The trained and validated DQN-based controller is tested on unseen
+data for the three remaining days in the month. The test outside tem­
+perature dataset (green line) is shown in Fig. 12. The test results, illus­
+trated in Table 4, show a decrease of 4.92% in total energy cost/
+consumption and 25.5% and 20.8% improvement in mean and standard
+deviation, respectively. To show that the observed differences are in fact
+statistically significant, we run the DQN-based controller 30 times on the
+test dataset and calculate the 95% confidence interval for the perfor­
+mance measures as shown in Table 5. We also performed one-sample ttests at a 5% significance level, which confirm the observed difference
+between the baseline and DQN controller are statistically significant.
+The null hypothesis for the t-tests are mean(DQN) ≥ 2.47, std(DQN) ≥
+1.58, and cost(DQN) ≥ 64.61. In all cases, the p-value is much smaller
+than 0.05 as indicated in Table 5.
+The results show that the DQN-based controller outperforms the
+baseline controller and improves both thermal comfort and energy
+consumption. Based on our simulation results, the proposed controller
+shows significant potential for buildings equipped with a single heating
+unit such as small apartments and gas stations.
+
+Building 1
+Building 2
+Building 3
+Building 4
+Building 5
+Building 6
+
+Case 1:
+
+Case 2:
+
+Case 3:
+
+Same Setpoints
+(◦ C)
+
+Paired Setpoints
+(◦ C)
+
+Different Setpoints
+(◦ C)
+
+21
+21
+21
+21
+21
+21
+
+18
+18
+20
+20
+23
+23
+
+18
+19
+20
+21
+22
+23
+
+section investigates centralized and decentralized control that can be
+applicable to such cases.
+More specifically, we perform experiments for the case of multiple
+buildings with the goal to compare the performance of a centralized
+DQN algorithm that controls heating in all buildings versus decentral­
+ized DQN-based controllers, where each building is controlled inde­
+pendently using its own DQN controller. Fig. 13 provides a schematic
+presentation of the centralized and decentralized control schemes. A
+simulated environment is developed by replicating the building from
+Fig. 3. All buildings in our experiments have the same building envelope
+and heating equipment, making these experiments relevant to applica­
+tions such as a residential complex that consist of multiple similar
+buildings. The experiments are performed under various scenarios
+related to the setpoint temperatures in the buildings. The following re­
+sults pertain to the simulation model with six buildings, while space
+limitations preclude inclusion of the results for other number of build­
+ings that we studied.
+In the following subsections, we first compare the performance of
+centralized against the thermostat controller (subsection 6.2). We then
+compare the decentralized control strategy against the case where all
+buildings use their own thermostat-based controller (subsection 6.3).
+We will directly compare the performance of the centralized and
+decentralized DQN controllers in Section 7.
+
+6. Experiments and results for multiple buildings
+Residential complexes, often have multiple similar buildings each
+with its own heating unit, but their occupants may have different pref­
+erences related to thermal comfort and setpoint temperature. This
+
+6.1. Specification of the centralized controller
+A central DQN-based controller controls heating in all of the build­
+ings in the model. The controller aims to maintain overall thermal
+comfort and save total energy cost/consumption across all six buildings.
+6.1.1. States, actions and reward for the centralized controller
+States in the centralized DQN controller are defined by the difference
+between indoor and setpoint temperature for each building (6 values)
+and the outdoor temperature (1 value, common for all buildings as all
+buildings are assumed to be located in the same area), given by Equation
+(13).
+{
+}
+1
+2
+6
+State = Tdiff
+, Tdiff
+…Tdiff
+, Tout
+(13)
+A combinatorial action space [35] is defined for the centralized DQN
+Table 7
+Improvements in total cost and mean by the centralized DQN-based controller
+over the baseline scenario for multiple buildings under case 1 (same setpoints).
+
+Fig. 13. Centralized vs decentralized control strategies for multiple buildings.
+10
+
+Buildings
+
+Setpoint (◦ C)
+
+Improvements (%)
+Train
+
+Val
+
+Test
+
+B1_Mean (◦ C)
+B2_Mean (◦ C)
+B3_Mean (◦ C)
+B4_Mean (◦ C)
+B5_Mean (◦ C)
+B6_Mean (◦ C)
+Total_Cost ($)
+
+21
+21
+21
+21
+21
+21
+
+22.8
+22.8
+14.1
+22.4
+22.01
+22.01
+7.6
+
+30.3
+30.3
+13.9
+29.9
+30.7
+30.3
+1.6
+
+28.45
+28.62
+23.61
+28.21
+28.33
+28.44
+3.45
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+Table 8
+Confidence intervals and results of t-test on test dataset for multiple buildings
+under centralized control for case 1 (same setpoints).
+
+Table 10
+Confidence intervals and results of t-test on test dataset for multiple buildings
+under centralized control for case 2 (paired setpoints).
+
+Buildings
+
+Setpoint (◦ C)
+
+LCI(%)
+
+UCI(%)
+
+p-value
+
+Buildings
+
+Setpoint (◦ C)
+
+LCI(%)
+
+UCI(%)
+
+p-value
+
+B1_Mean (◦ C)
+
+21
+
+28.07
+
+28.82
+
+≪0.05
+
+B1_Mean (◦ C)
+
+18
+
+24.35
+
+26.78
+
+≪0.05
+
+B2_Mean (◦ C)
+
+21
+
+28.82
+
+28.97
+
+≪0.05
+
+B2_Mean (◦ C)
+
+18
+
+24.35
+
+26.78
+
+≪0.05
+
+B3_Mean (◦ C)
+
+21
+
+22.91
+
+24.31
+
+≪0.05
+
+B3_Mean (◦ C)
+
+20
+
+18.41
+
+20.58
+
+≪0.05
+
+B4_Mean (◦ C)
+
+21
+
+27.83
+
+28.59
+
+≪0.05
+
+B4_Mean (◦ C)
+
+20
+
+18.41
+
+20.58
+
+≪0.05
+
+B5_Mean (◦ C)
+
+21
+
+27.95
+
+28.71
+
+≪0.05
+
+B5_Mean (◦ C)
+
+23
+
+13.24
+
+15.67
+
+≪0.05
+
+B6_Mean (◦ C)
+
+21
+
+28.07
+
+28.82
+
+≪0.05
+
+B6_Mean (◦ C)
+
+23
+
+13.24
+
+15.67
+
+≪0.05
+
+3.29
+
+3.61
+
+≪0.05
+
+Total_Cost ($)
+
+3.28
+
+4.01
+
+≪0.05
+
+Total_Cost ($)
+
+controller, where the action taken at each decision point is a combina­
+tion of multiple sub-actions. The number of subactions for m buildings is
+equivalent to 2m as we have a binary action for each heater (turn on/off).
+The reward is a weighted function of the sum of the total costs and
+sum of differences in the setpoint and indoor temperature over all
+buildings given by Equation (14).
+m
+∑
+
+Reward = β
+
+Costi + (1 − β)
+
+i=1
+
+m (
+)2
+∑
+i
+,
+Tdiff
+
+Table 11
+Improvements in total cost and mean by the centralized DQN-based controller
+over the baseline scenario for multiple buildings under case 3 (different
+setpoints).
+
+(14)
+
+i=1
+
+where i is the index for each building (i = 1, 2, …, 6 in this case) and β
+determines the weight given to overall cost and thermal comfort.
+6.1.2. The deep neural network for the centralized controller
+The input layer of the deep neural network has m neurons for Tdiff
+values (one for each building) and one neuron for outdoor temperature
+(Tout ). The output layer has 2m neurons, each representing the Q-value of
+the combinatorial action. In the case of 6 buildings, the deep neural
+network has 7 input and 64 output neurons. The number of neurons in
+the first and second hidden layers is 64 and 128, respectively. For one
+building, the deep neural network had 2 hidden layers with 24 neurons
+each. But due to increase in input neurons and the actions space, the
+same structure did not perform well. Therefore we hypertuned the
+number of neurons in the hidden layers and found 64 and 128 as the best
+suitable combination.
+We have two separate deep neural networks for the Q-network and
+target Q-network to avoid divergence in the predicted values. For the
+case of a single building presented in Section 5.2, training of the Qnetwork and updating of the target Q-network is done after every
+episode. Recall that exchange of states and actions at every 5-min in­
+terval between the simulation model and the DQN controller is referred
+to as an iteration whereas the total number of interchanges for the whole
+training dataset is referred to as an episode. In the case of 22 days of
+training dataset, 6336 iterations are equivalent to one episode. How­
+ever, a divergence in the predicted values is observed as we increase the
+number of buildings, leading to a sharp decrease in the rewards. This
+shows that the Q-network requires more frequent training and the target
+Q-network requires frequent updating. Hence training of the Q-network
+is done every 100 iterations, and the target network is updated every
+200 iterations. We made sure that reward function converges before
+
+Setpoint (◦ C)
+
+B1_Mean ( C)
+B2_Mean (◦ C)
+B3_Mean (◦ C)
+B4_Mean (◦ C)
+B5_Mean (◦ C)
+B6_Mean (◦ C)
+Total_Cost ($)
+◦
+
+18
+18
+20
+20
+23
+23
+
+Setpoint (◦ C)
+
+Improvements (%)
+Train
+
+Val
+
+Test
+
+B1_Mean (◦ C)
+B2_Mean (◦ C)
+B3_Mean (◦ C)
+B4_Mean (◦ C)
+B5_Mean (◦ C)
+B6_Mean (◦ C)
+Total_Cost ($)
+
+18
+19
+20
+21
+22
+23
+
+10.01
+21.7
+21.9
+9.1
+11.6
+4.8
+4.5
+
+17.6
+24.4
+24.7
+7.6
+15.7
+6.4
+4.1
+
+17.12
+25.31
+24.56
+7.68
+14.81
+13.81
+4.27
+
+using the modified architecture for further experiments. Our study is
+limited to cases with small clusters (3–6 buildings). Addition of more
+buildings may require changes/hyperparameter tuning of the algorithm
+for better convergence of reward function.
+6.2. Experimental results for the centralized controller
+We evaluate the performance of the centralized controller under
+three cases summarized in Table 6 (the same cases where analyzed
+under decentralized control as well). The model is trained for 800 epi­
+sodes on March 2019 outdoor temperature data. The data are divided
+into train, validate, and test with a ratio of 7:2:1. In each case, we sta­
+tistically compare the performance of the centralized controller with a
+baseline scenario where all buildings use their own thermostat. In all
+cases, we run the centralized DQN-based heating controller 30 times on
+test dataset and provide 95% confidence intervals for the percentage
+improvement over the baseline scenario as well as the results of a onesample t-test at a 5% significance level to verify statistically significant
+improvements. The null hypothesis for the t-tests are
+% improvement ≤ 0. All p-values are much smaller than 0.05, suggesting
+statistically significant improvements. The results for hypothesis test are
+shown in Table 8, Table 10 and Table 12 for different cases discussed in
+subsequent sections 6.2.1, 6.2.2 and 6.2.3 respectively.
+
+Table 12
+Confidence intervals and results of t-test on test dataset for multiple buildings
+under centralized control for case 3 (different setpoints).
+
+Table 9
+Improvements in total cost and mean by the centralized DQN-based controller
+over baseline scenario under case 2 (paired setpoints).
+Buildings
+
+Buildings
+
+Improvements (%)
+
+Buildings
+
+Setpoint (◦ C)
+
+LCI(%)
+
+UCI(%)
+
+p-value
+
+Train
+
+Val
+
+Test
+
+B1_Mean (◦ C)
+
+18
+
+16.71
+
+17.53
+
+≪0.05
+
+18.5
+18.5
+14.6
+14.6
+11.01
+11.04
+4.6
+
+26.1
+26.1
+7.8
+7.8
+17.2
+17.6
+4.6
+
+25.57
+25.57
+19.49
+19.49
+14.46
+14.46
+3.64
+
+B2_Mean (◦ C)
+
+19
+
+25.81
+
+25.43
+
+≪0.05
+
+B3_Mean (◦ C)
+
+20
+
+24.13
+
+24.98
+
+≪0.05
+
+B4_Mean (◦ C)
+
+21
+
+6.88
+
+8.48
+
+≪0.05
+
+B5_Mean (◦ C)
+
+22
+
+14.12
+
+15.49
+
+≪0.05
+
+B6_Mean (◦ C)
+
+23
+
+13.14
+
+14.46
+
+≪0.05
+
+4.05
+
+4.49
+
+≪0.05
+
+Total_Cost ($)
+
+11
+
+Journal of Building Engineering 34 (2021) 101739
+
+A. Gupta et al.
+
+Table 13
+Improvements in total cost and mean by decentralized DQN-based controllers
+compared to the baseline scenario under case 1 (same setpoints).
+Buildings
+B1_Mean (◦ C)
+B2_Mean (◦ C)
+B3_Mean (◦ C)
+B4_Mean (◦ C)
+B5_Mean (◦ C)
+B6_Mean (◦ C)
+Total_Cost ($)
+
+Setpoint (◦ C)
+21
+21
+21
+21
+21
+21
+
+Table 16
+Confidence intervals and results of t-test on test dataset for multiple buildings
+under decentralized control for case 2 (paired setpoints).
+
+Improvements (%)
+
+LCI(%)
+
+UCI(%)
+
+p-value
+
+Train
+
+Val
+
+Test
+
+B1_Mean (◦ C)
+
+18
+
+24.72
+
+25.02
+
+≪0.05
+
+27.01
+26.6
+26.6
+27.8
+27.4
+27.4
+2.8
+
+32.7
+31.9
+31.9
+33.1
+31.5
+31.1
+1.5
+
+29.55
+29.96
+30.04
+29.55
+29.96
+29.92
+2.83
+
+B2_Mean (◦ C)
+
+18
+
+25.51
+
+25.92
+
+≪0.05
+
+B3_Mean (◦ C)
+
+20
+
+29.49
+
+29.92
+
+≪0.05
+
+B4_Mean (◦ C)
+
+20
+
+29.49
+
+30.31
+
+≪0.05
+
+B5_Mean (◦ C)
+
+23
+
+20.17
+
+23.09
+
+≪0.05
+
+B6_Mean (◦ C)
+
+23
+
+28.97
+
+29.83
+
+≪0.05
+
+4.33
+
+4.71
+
+≪0.05
+
+Setpoint (◦ C)
+
+LCI(%)
+
+UCI(%)
+
+p-value
+
+B1_Mean (◦ C)
+
+21
+
+28.74
+
+30.36
+
+≪0.05
+
+B2_Mean (◦ C)
+
+21
+
+29.15
+
+30.36
+
+≪0.05
+
+B3_Mean (◦ C)
+
+21
+
+29.96
+
+30.16
+
+≪0.05
+
+B4_Mean (◦ C)
+
+21
+
+28.74
+
+30.36
+
+≪0.05
+
+B5_Mean (◦ C)
+
+21
+
+29.15
+
+30.36
+
+≪0.05
+
+B6_Mean (◦ C)
+
+21
+
+29.80
+
+30.36
+
+≪0.05
+
+2.42
+
+3.24
+
+≪0.05
+
+Total_Cost ($)
+
+Setpoint (◦ C)
+
+Total_Cost ($)
+
+Table 17
+Improvements in total cost and mean by decentralized DQN-based controllers
+compared to the baseline scenario under case 3 (different setpoints).
+
+Table 14
+Confidence intervals and results of t-test on test dataset for multiple buildings
+under decentralized control for case 1 (same setpoints).
+Buildings
+
+Buildings
+
+Buildings
+
+Setpoint (◦ C)
+
+Improvements (%)
+Train
+
+Val
+
+Test
+
+B1_Mean (◦ C)
+B2_Mean (◦ C)
+B3_Mean (◦ C)
+B4_Mean (◦ C)
+B5_Mean (◦ C)
+B6_Mean (◦ C)
+Total_Cost ($)
+
+18
+19
+20
+21
+22
+23
+
+22.01
+16.2
+49.01
+26.01
+7.3
+27.6
+6.6
+
+26.4
+22.01
+31.4
+32.7
+16.9
+26.6
+4.2
+
+23.97
+25.77
+30.53
+24.54
+21.79
+27.64
+5.72
+
+6.3. Specification of the decentralized (independent) controllers
+Under a decentralized control scheme, each building has its own
+DQN-based controller that is independent of other buildings. These
+controllers do not share a reward function, have independent actions,
+and aim to improve energy consumption and thermal comfort only for
+their corresponding building. The deep neural network architecture,
+states, actions, and reward function of each controller is the same as the
+configuration for the case of a single building (discussed in Section 4.2).
+
+6.2.1. Case 1: same setpoints
+In the first experiment, all six buildings have a setpoint of 21 ◦ C.
+Table 7 compares the improvements in mean and total cost of a
+centralized DQN-based controller over the baseline scenario. The
+centralized controller improves thermal comfort between 13% and 30%
+and reduces energy costs between 1% and 8% over all six buildings.
+
+6.3.1. Experimental results for decentralized controllers
+The following subsections summarize the results for decentralized
+controllers under the three cases shown in Table 6. In all three cases, we
+run 30 simulation runs of the decentralized DQN-based heating control
+on the test dataset and provide 95% confidence intervals for the per­
+centage improvement over the baseline scenario as well as the results of
+a one-sample t-test at a 5% significance level to verify statistically sig­
+nificant improvements. The null hypothesis for the t-tests are
+% improvement ≤ 0. All p-values are much smaller than 0.05, suggesting
+statistically significant improvements. The results for hypothesis test are
+shown in Table 14, Table 16 and Table 18 for different cases discussed in
+subsequent sections 6.3.2, 6.3.3 and 6.3.4 respectively.
+
+6.2.2. Case 2: paired setpoints
+In the second experiment, the setpoint temperature for building 1
+and 2 is 18 ◦ C, for building 3 and 4 is 20 ◦ C, and for building 5 and 6 is
+23 ◦ C. The results are summarized in Table 9. We observe that the DQNbased centralized controller improves thermal comfort between 7% and
+26% and saves energy costs between 3% and 5% over all buildings .
+6.2.3. Case 3: different setpoints
+In this case, the buildings have different setpoints. Table 11 shows
+that the DQN-based centralized controller improves thermal comfort
+between 4% and 26% and saves energy costs between 4% and 5%
+compared to the baseline scenario.
+
+6.3.2. Case 1: same setpoints
+In this case, all buildings have the same setpoint temperature at
+21 ◦ C. Table 13 shows that the independent controllers are able to
+Table 15
+Improvements in total cost and mean by decentralized DQN-based controllers
+compared to the baseline scenario under case 2 (paired setpoints).
+
+Table 18
+Confidence intervals and results of t-test on test dataset for multiple buildings
+under decentralized control for case 3 (different setpoints).
+
+Buildings
+
+Setpoint (◦ C)
+
+Improvements (%)
+Train
+
+Val
+
+Test
+
+Buildings
+
+Setpoint (◦ C)
+
+LCI(%)
+
+UCI(%)
+
+p-value
+
+B1_Mean (◦ C)
+B2_Mean (◦ C)
+B3_Mean (◦ C)
+B4_Mean (◦ C)
+B5_Mean (◦ C)
+B6_Mean (◦ C)
+Total_Cost ($)
+
+18
+18
+20
+20
+23
+23
+
+21.6
+22.4
+23.9
+25.5
+24.1
+25.9
+4.01
+
+24.5
+26.1
+31.01
+31.01
+23.2
+24.5
+3.01
+
+24.76
+25.73
+29.73
+29.88
+21.63
+29.40
+4.52
+
+B1_Mean (◦ C)
+
+18
+
+22.75
+
+25.52
+
+≪0.05
+
+B2_Mean (◦ C)
+
+19
+
+25.26
+
+26.17
+
+≪0.05
+
+B3_Mean (◦ C)
+
+20
+
+30.38
+
+30.67
+
+≪0.05
+
+B4_Mean (◦ C)
+
+21
+
+21.84
+
+27.24
+
+≪0.05
+
+B5_Mean (◦ C)
+
+22
+
+20.49
+
+23.08
+
+≪0.05
+
+B6_Mean (◦ C)
+
+23
+
+27.17
+
+28.109
+
+≪0.05
+
+5.33
+
+6.12
+
+≪0.05
+
+Total_Cost ($)
+
+12
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+Fig. 14. Comparison of mean and total cost for training, validation and test experiments for centralized and independent control under case 1 (same setpoints).
+
+outperform the baseline scenario by improving the deviation from set­
+point temperature comfort between 26% and 33% and total energy cost
+over all buildings between 1% and 3%.
+
+7.3. Case 3: different setpoints
+In this case, independent control still outperforms in terms of ther­
+mal comfort over all buildings (except for Building 2). The two control
+schemes have comparable performance related to energy consumption
+over all buildings in the model (between 4% and 7% for decentralized
+controllers and 4%–5% for centralized control) as shown in Fig. 16.
+
+6.3.3. Case 2: paired setpoints
+In the second case, the setpoint for building 1 and 2 is set to 18 ◦ C,
+building 3 and 4 is set to 20 ◦ C, and building 5 and 6 is set to 21 ◦ C.
+Table 15 shows that the independent controllers are able to improve
+thermal comfort between 21% and 31% and total energy costs over all
+buildings between 3% and 5%.
+
+7.4. Practical implications of the findings
+Based on the above experiments, a trade-off is observed between the
+number of buildings, their settings (in terms of setpoint temperature),
+and performance of the two control schemes. As we move from the same
+setpoint for all buildings to different setpoints, decentralized controller
+performs better. Independent controllers have an objective to maximize
+thermal comfort (deviation from setpoint temperature) while saving
+energy costs within each building whereas the centralized controller acts
+to minimize the total cost over all the buildings. Due to this reason, we
+can observe a better performance for centralized controller in terms of
+optimizing total cost over all buildings.
+Our simulation results suggest that a centralized DQN controller can
+be an appropriate option for buildings with similar buildings that use
+similar setpoints. Independent/decentralized controllers, on the other
+hand, seem to be more appropriate for applications such as multiple
+houses within a residential complex, where the buildings have similar
+envelope but use different setpoints since the occupants (who may have
+different thermal comfort preferences) have full control over setting the
+setpoint temperature.
+
+6.3.4. Case 3: different setpoints
+In this case, the DQN-based independent controllers are assigned to
+buildings having different setpoints ranging from 18 to 23. Table 17
+shows that decentralized control improves thermal comfort between 7%
+and 49% and total cost over all buildings between 4% and 7%.
+7. Centralized vs decentralized control
+Our simulation results show that both centralized and decentralized
+control outperform the baseline scenario in terms of thermal comfort
+and energy consumption. In this section, we directly compare the two
+control schemes to provide additional insight about potential applica­
+tions where they may be appropriate. We use the three cases in Table 6
+for the comparisons.
+7.1. Case 1: same setpoint
+Under similar setpoints, the independent controllers are found to be
+more efficient in improving thermal comfort. However, the centralized
+controller performs better in terms of total cost across all buildings by
+about 1%–7% as shown in Fig. 14.
+
+8. Conclusions and future work
+This paper provides a real-time decision-making algorithm for
+heating control for smart buildings using deep reinforcement learning.
+Through simulation experiments, we demonstrate that the DQN-based
+controller outperforms the traditional thermostat-based controller by
+improving both thermal comfort (deviation from setpoint temperature)
+and heating energy consumption, even though these are conflicting
+objectives, in general. Our results have practical implications for heating
+control in buildings consisting of similar buildings (in our experimental
+setting, the results show this is the case for up to 6 buildings) such as
+
+7.2. Case 2: paired setpoints
+In this case, we observe that the independent control still performs
+better in terms of thermal comfort, while the centralized controller
+outperforms in terms of total cost across all buildings, saving between
+4% and 5% over training and validation as shown in Fig. 15.
+
+Fig. 15. Comparison of mean and total cost for training, validation and test experiments for centralized and independent control under case 2 (paired setpoints).
+13
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+
+Fig. 16. Comparison of mean and total cost for training, validation and test experiments for centralized and independent control under case 3 (different setpoints).
+
+houses in a residential complex. Simulation results suggest that as the
+number of buildings and differences in their setpoint temperatures in­
+crease, decentralized control (with each heater having its own inde­
+pendent DRL-based controller) performs better than centralized control
+(a single DRL-based controller for all buildings). Our multi-buildings
+study can be extended to multi-zone scenarios by considering in­
+teractions such as heat transfer within the zones.
+This work presents an attempt at enhancing heating control via deep
+reinforcement learning and opens the gates to an abundance of future
+research opportunities. While our simulation results are promising,
+empirical evidence need to be collected by implementing the proposed
+algorithm in real-world settings. This is perhaps the main limitation of
+our work that future research needs to investigate. Also, our experiments
+uses a simple first-order linear simulation environment without
+considering noises (sensor noise, actuator noise, etc.), perturbations
+(human behaviors, infiltration, delayed behaviors of sensor, etc.) and
+non-continuous characteristics of heating equipment (non-linear
+heater’s efficiency curve, internal control logics of heaters). Adding
+these features to the simulation model increases its complexity, and it
+becomes more challenging to learn the dynamics, and therefore the
+design of the controller needs to be modified. Future research could also
+replicate our methodology and experiments using more complex simu­
+lated environments that include interactions of occupants as well as
+other equipment and energy consumption sources such as lighting,
+ventilation, hot water boilers, and appliances [35]. Another interesting
+area for future research could involve designing new reinforcement
+learning algorithms for solving the peak smoothing problem during peak
+energy consumption hours for grids serving multiple buildings [35].
+Considering dynamic pricing for such problems will require modifying
+the reward function and set of states to handle temporal dependencies.
+Future extensions could also study the effect of building envelope and
+other environmental factors such as humidity [36]. A systematic study
+on these factors will help select an appropriate design for the rein­
+forcement learning algorithm based on the specific application at hand.
+HVAC systems also have dynamic characteristics, such as decreasing
+efficiency due to equipment aging and changing operational schedules
+(e.g., due to seasons or changing occupancy patterns [37]). Therefore, it
+is important to study how such controllers can be designed to effectively
+adapt to these changes.
+We hope that this paper and its future extensions along the above
+lines will help the building sector move beyond simplistic, traditional
+control approaches toward smarter and more energy-efficient methods
+enabled by artificial intelligence and machine learning.
+
+Ashkan Negahban: Conceptualization, Methodology, Validation,
+Reviewing and Editing.
+Declaration of competing interest
+The authors declare that they have no known competing financial
+interests or personal relationships that could have appeared to influence
+the work reported in this paper.
+References
+[1] Intergovernmental Panel on Climate Change, Fifth Assessment Report (AR5),
+Cambridge University Press, 2014.
+[2] P. Nejat, F. Jomehzadeh, M.M. Taheri, M. Gohari, M. Z. Abd Majid, A global review
+of energy consumption, CO2 emissions and policy in the residential sector, Renew.
+Sustain. Energy Rev. 43 (C) (2015) 843–862.
+[3] L. Pérez-Lombard, J. Ortiz, C. Pout, A review on buildings energy consumption
+information, Energy Build. 40 (3) (2008) 394–398.
+[4] L. Yang, H. Yan, J.C. Lam, Thermal comfort and building energy consumption
+implications – a review, Appl. Energy 115 (2014) 164–173.
+[5] D.H.W. Li, L. Yang, J.C. Lam, Impact of climate change on energy use in the built
+environment in different climate zones – a review, Energy 42 (1) (2012) 103–112.
+[6] B. Qolomany, A. Al-Fuqaha, A. Gupta, D. Benhaddou, S. Alwajidi, J. Qadir, A. C.
+Fong, Leveraging Machine Learning and Big Data for Smart Buildings: A
+Comprehensive Survey, Computing Research Repository (CoRR).
+[7] A. Gupta, Y. Badr, A. Negahban, R. G. Qiu, Data for: Energy-Efficient Heating
+Control for Smart Buildings with Deep Reinforcement Learning, Mendeley Data,
+v1,doi:10.17632/v5c8v6bk8w.1.
+[8] Y. Fu, Z. Li, H. Zhang, P. Xu, Using support vector machine to predict next day
+electricity load of public buildings with sub-metering devices, Proc. Eng. 121
+(2015) 1016–1022.
+[9] K. Mary Reena, A.T. Mathew, L. Jacob, A flexible control strategy for energy and
+comfort aware HVAC in large buildings, Build. Environ. 145 (2018) 330–342.
+[10] J. Ahn, S. Cho, Anti-logic or common sense that can hinder machine’s energy
+performance: energy and comfort control models based on artificial intelligence
+responding to abnormal indoor environments, Appl. Energy 204 (2017) 117–130.
+[11] T. Chaudhuri, Y.C. Soh, H. Li, L. Xie, Machine learning based prediction of thermal
+comfort in buildings of equatorial Singapore, in: IEEE International Conference on
+Smart Grid and Smart Cities (ICSGSC), 2017, pp. 72–77.
+[12] D. Popa, F. Pop, C. Serbanescu, A. Castiglione, Deep learning model for home
+automation and energy reduction in a smart home environment platform, Neural
+Comput. Appl. 31 (5) (2019) 1317–1337.
+[13] Y. Li, Z. Yan, S. Chen, X. Xu, C. Kang, Operation strategy of smart thermostats that
+self-learn user preferences, IEEE Transac. Smart Grid 10 (5) (2019) 5770–5780.
+[14] J.R. Vázquez-Canteli, Z. Nagy, Reinforcement learning for demand response: a
+review of algorithms and modeling techniques, Appl. Energy 235 (2019)
+1072–1089.
+[15] Z. Cheng, Q. Zhao, F. Wang, Y. Jiang, L. Xia, J. Ding, Satisfaction based Q-learning
+for integrated lighting and blind control, Energy Build. 127 (2016) 43–55.
+[16] J. Brusey, D. Hintea, E. Gaura, N. Beloe, Reinforcement learning-based thermal
+comfort control for vehicle cabins, Mechatronics 50 (2018) 413–421.
+[17] Y. Chen, L. Norford, H. Samuelson, A. Malkawi, Optimal control of HVAC and
+window systems for natural ventilation through reinforcement learning, Energy
+Build. 169 (2018) 195–205.
+[18] P. Fazenda, K. Veeramachaneni, P. Lima, U.-M. O’Reilly, Using reinforcement
+learning to optimize occupant comfort and energy usage in HVAC systems,
+J. Ambient Intell. Smart Environ. 6 (6) (2014) 675–690.
+[19] T. Wei, Y. Wang, Q. Zhu, Deep reinforcement learning for building HVAC control,
+in: Proceedings of the 54th Annual Design Automation Conference, ACM Press,
+2017, pp. 1–6.
+[20] G. Gao, J. Li, Y. Wen, Energy-efficient Thermal Comfort Control in Smart Buildings
+via Deep Reinforcement Learning, Computing Research Repository (CoRR).
+[21] A. Nagy, H. Kazmi, F. Cheaib, J. Driesen, Deep Reinforcement Learning for Optimal
+Control of Space Heating, Computing Research Repository (CoRR).
+[22] R.S. Sutton, A.G. Barto, Reinforcement Learning: an Introduction, Adaptive
+Computation and Machine Learning, MIT Press, Cambridge, Mass, 1998.
+
+CRediT author statement
+Anchal Gupta: Investigation, Data curation, Visualization, Meth­
+odology, Software, Validation, Original draft preparation, Writing and
+Editing.
+Youakim Badr: Conceptualization, Methodology, Supervision, Re­
+sources, Original draft preparation, Validation, Reviewing and Editing.
+Robin Qiu: Conceptualization, Methodology, Validation, Reviewing
+and Editing.
+14
+
+A. Gupta et al.
+
+Journal of Building Engineering 34 (2021) 101739
+[30] Thermal model of a house - MATLAB & simulink, Available at: https://www.math
+works.com/help/simulink/slref/thermal-model-of-a-house.html. accessed: 201910-20.
+[31] R. Durham, Thermal Environmental Conditions for Human Occupancy, Ashrae,
+2004.
+[32] K. Hornik, Approximation capabilities of multilayer feedforward networks, Neural
+Netw. 4 (2) (1991) 251–257, https://doi.org/10.1016/0893-6080(91)90009-T.
+[33] Pennsylvania state climatologist, Available at: http://www.climate.psu.edu/.
+accessed: 2019-10-20.
+[34] D. Justus, J. Brennan, S. Bonner, A. S. McGough, Predicting the Computational
+Cost of Deep Learning Models, Computing Research Repository (CoRR).
+[35] E. Mocanu, D.C. Mocanu, P.H. Nguyen, A. Liotta, M.E. Webber, M. Gibescu, J.
+G. Slootweg, On-line building energy optimization using deep reinforcement
+learning, IEEE Transac. Smart Grid 10 (4) (2019) 3698–3708.
+[36] Z. Zhang, A. Chong, Y. Pan, C. Zhang, K.P. Lam, Whole building energy model for
+HVAC optimal control: a practical framework based on deep reinforcement
+learning, Energy Build. 199 (2019) 472–490.
+[37] A. Pallikere, R. Qiu, P. Delgoshaei, A. Negahban, Incorporating occupancy data in
+scheduling building equipment: a simulation optimization framework, Energy
+Build.10.1016/j.enbuild.2019.109655.
+
+[23] T. Hastie, R. Tibshirani, J. Friedman, The Elements of Statistical Learning: Data
+Mining, Inference, and Prediction, in: Springer Series in Statistics, Springer-Verlag,
+2009 second ed.
+[24] J. Lapalu, K. Bouchard, A. Bouzouane, B. Bouchard, S. Giroux, Unsupervised
+mining of activities for smart home prediction, Proc. Comput. Sci. 19 (2013)
+503–510.
+[25] L.P. Kaelbling, M.L. Littman, A.W. Moore, Reinforcement learning: a survey,
+J. Artif. Intell. Res. 4 (1996) 237–285.
+[26] V. Mnih, K. Kavukcuoglu, D. Silver, A.A. Rusu, J. Veness, M.G. Bellemare,
+A. Graves, M. Riedmiller, A.K. Fidjeland, G. Ostrovski, S. Petersen, C. Beattie,
+A. Sadik, I. Antonoglou, H. King, D. Kumaran, D. Wierstra, S. Legg, D. Hassabis,
+Human-level control through deep reinforcement learning, Nature 518 (7540)
+(2015) 529–533, https://doi.org/10.1038/nature14236. http://www.nature.
+com/articles/nature14236.
+[27] D. Rolnick, A. Ahuja, J. Schwarz, T. P. Lillicrap, G. Wayne, Experience Replay for
+Continual Learning, Computing Research Repository (CoRR).
+[28] J. Fan, Z. Wang, Y. Xie, Z. Yang, A Theoretical Analysis of Deep Q-Learning,
+Computing Research Repository (CoRR).
+[29] M. Hessel, J. Modayil, H. van Hasselt, T. Schaul, G. Ostrovski, W. Dabney, D.
+Horgan, B. Piot, M. Azar, D. Silver, Rainbow: Combining Improvements in Deep
+Reinforcement Learning, Computing Research Repository (CoRR).
+
+15
+
+
